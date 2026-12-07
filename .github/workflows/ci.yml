@@ -21,4 +21,19 @@ jobs:
         env:
           HEX_MIRROR: https://repo.hex.pm
       - run: mix format --check-formatted
+      - run: MIX_ENV=test mix compile --warnings-as-errors
       - run: mix test
+      - run: mix test --cover
+      - run: mix hex.build
+      - name: Reject non-README markdown
+        run: |
+          unexpected="$(git ls-files '*.md' | while IFS= read -r file; do
+            case "$file" in
+              README.md|*/README.md) ;;
+              *) printf '%s\n' "$file" ;;
+            esac
+          done)"
+          if [ -n "$unexpected" ]; then
+            printf 'Tracked markdown must be README.md only:\n%s\n' "$unexpected"
+            exit 1
+          fi

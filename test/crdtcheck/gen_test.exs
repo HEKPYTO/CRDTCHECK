@@ -54,6 +54,37 @@ defmodule Crdtcheck.GenTest do
              )
   end
 
+  test "trace generator requires a positive replica count" do
+    assert_raise ArgumentError, fn -> Gen.trace_generator(max_replicas: 0) end
+  end
+
+  test "op pool can exclude compress operations" do
+    valid? = fn
+      {:compress, _replica} = op -> {:error, op}
+      _op -> {:ok, :op}
+    end
+
+    assert {:ok, _metadata} =
+             StreamData.check_all(
+               Gen.op_generator([1, 2], false),
+               [initial_seed: {4, 5, 6}, max_runs: 25],
+               valid?
+             )
+  end
+
+  test "single-replica schedules use full sync" do
+    valid? = fn %{partition_groups: groups} ->
+      if groups == :full, do: {:ok, groups}, else: {:error, groups}
+    end
+
+    assert {:ok, _metadata} =
+             StreamData.check_all(
+               Gen.schedule_generator([1]),
+               [initial_seed: {1, 2, 3}, max_runs: 10],
+               valid?
+             )
+  end
+
   test "schedules: partition groups partition the replica set" do
     valid? = fn %{partition_groups: groups, heal_after_rounds: rounds} ->
       in_range = rounds in 0..2

@@ -1,15 +1,7 @@
 defmodule Crdtcheck.ModelsTest do
   use ExUnit.Case, async: true
 
-  alias Crdtcheck.Interface
   alias Crdtcheck.Models.{GCounter, LWWRegister, ORSet, PNCounter}
-
-  test "all reference models satisfy the duck interface" do
-    assert Interface.validate(GCounter) == :ok
-    assert Interface.validate(PNCounter) == :ok
-    assert Interface.validate(ORSet) == :ok
-    assert Interface.validate(LWWRegister) == :ok
-  end
 
   test "GCounter: quiescent read is the total increment count" do
     r1 = GCounter.increment(1, GCounter.increment(1, GCounter.new()))

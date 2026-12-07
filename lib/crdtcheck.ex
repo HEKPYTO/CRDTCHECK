@@ -32,7 +32,10 @@ defmodule Crdtcheck do
   @doc """
   Generate a seeded property test for `module`. Options are passed to
   `Crdtcheck.Properties.check_all/3`: `:initial_seed` (required 3-int
-  tuple), `:property` (default `:spec`), `:max_runs` (default 50).
+  tuple), `:property` (default `:spec`), `:max_runs` (default 50),
+  `:compress_aware` (default true), and `:include_compress` (default true).
+  Pass `compress_aware: false, include_compress: false` for modules whose
+  `compress_dots/1` cannot tolerate repeated calls.
   """
   defmacro check_crdt(module, opts \\ []) do
     test_name = "crdtcheck " <> Macro.to_string(module)
@@ -50,7 +53,11 @@ defmodule Crdtcheck do
     seed = Keyword.fetch!(opts, :initial_seed)
     max_runs = Keyword.get(opts, :max_runs, 50)
 
-    case Crdtcheck.Properties.check_all(module, property, initial_seed: seed, max_runs: max_runs) do
+    check_opts =
+      [initial_seed: seed, max_runs: max_runs] ++
+        Keyword.take(opts, [:compress_aware, :include_compress])
+
+    case Crdtcheck.Properties.check_all(module, property, check_opts) do
       {:ok, _summary} ->
         :ok
 

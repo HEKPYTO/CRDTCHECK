@@ -1,6 +1,6 @@
 defmodule Crdtcheck.Oracle do
   @moduledoc """
-  Independent spec oracle (architecture §3.4, normative).
+  Independent spec oracle (normative).
 
   Abstract id-set model of add-wins / observed-remove semantics, executed in
   lockstep with the harness: an add mints id = its op index, a remove records

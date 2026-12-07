@@ -4,7 +4,7 @@ defmodule Crdtcheck.InterfaceTest do
   alias Crdtcheck.Interface
   alias Crdtcheck.TestSupport.{AwlwwFixture, MissingStub, SmokeEmptyJoin, SmokeLeftJoin}
 
-  test "correct fixture passes validation" do
+  test "reference fixture passes validation" do
     assert Interface.validate(AwlwwFixture) == :ok
     assert Interface.validate!(AwlwwFixture) == :ok
   end
@@ -15,6 +15,8 @@ defmodule Crdtcheck.InterfaceTest do
     assert error == %Interface.MissingCallbacks{
              module: MissingStub,
              missing: [
+               add: 4,
+               remove: 3,
                compress_dots: 1,
                join: 3,
                read: 1,

@@ -1,20 +1,20 @@
 defmodule Crdtcheck.Properties do
   @moduledoc """
-  Normative properties (architecture §3.5), each a pure check over a module,
-  trace, and schedule returning `{:ok, info}`, `{:error, info}`, or `:skip`.
+  Normative properties, each a pure check over a module, trace, and schedule
+  returning `{:ok, info}`, `{:error, info}`, or `:skip`.
 
-  0. `:spec` — oracle reads == real reads at quiescence (load-bearing).
-  1. `:convergence` — read projections equal across replicas at quiescence.
-  2. `:heal_equivalence` — partitioned rounds then heal ≡ full rounds.
-  3. `:idempotence` — `join(s, s)` read-stable; a duplicate sync round is read-stable.
-  4. `:no_resurrection` — joining a stale pre-remove snapshot after
+  0. `:spec` - oracle reads == real reads at quiescence (load-bearing).
+  1. `:convergence` - read projections equal across replicas at quiescence.
+  2. `:heal_equivalence` - partitioned rounds then heal ≡ full rounds.
+  3. `:idempotence` - `join(s, s)` read-stable; a duplicate sync round is read-stable.
+  4. `:no_resurrection` - joining a stale pre-remove snapshot after
      quiescence does not resurrect an absent key.
 
   Convergence alone proves almost nothing (uniformly wrong states converge);
   `:spec` is the property that catches semantics mutants.
   """
 
-  alias Crdtcheck.{Gen, Harness, Oracle}
+  alias Crdtcheck.{Gen, Harness, Interface, Oracle}
 
   @properties [:spec, :convergence, :heal_equivalence, :idempotence, :no_resurrection]
 
@@ -83,15 +83,25 @@ defmodule Crdtcheck.Properties do
         states = Harness.run(module, trace, schedule)
         reads = Harness.reads(module, states)
 
-        resurrected =
-          Enum.filter(states, fn {replica, state} ->
-            key not in Map.keys(reads[replica]) and
-              key in Map.keys(module.read(module.join(state, stale, [key])))
-          end)
-          |> Enum.map(fn {replica, _state} -> replica end)
+        if map_reads?(reads) do
+          resurrected =
+            Enum.filter(states, fn {replica, state} ->
+              key not in Map.keys(reads[replica]) and
+                key in Map.keys(module.read(module.join(state, stale, [key])))
+            end)
+            |> Enum.map(fn {replica, _state} -> replica end)
 
-        info = %{property: :no_resurrection, key: key, reads: reads, resurrected_in: resurrected}
-        if resurrected == [], do: {:ok, info}, else: {:error, info}
+          info = %{
+            property: :no_resurrection,
+            key: key,
+            reads: reads,
+            resurrected_in: resurrected
+          }
+
+          if resurrected == [], do: {:ok, info}, else: {:error, info}
+        else
+          :skip
+        end
     end
   end
 
@@ -103,9 +113,11 @@ defmodule Crdtcheck.Properties do
   Returns `{:ok, %{property, seed, runs}}` or
   `{:error, %{shrunk_failure, seed, nodes_visited, successful_runs}}` where
   `shrunk_failure` is `%{module, trace, schedule, property_result}` for the
-  smallest failing input found.
+  smallest failing input found. Raises `Crdtcheck.Interface.MissingCallbacks`
+  when the module misses a required callback.
   """
   def check_all(module, property \\ :spec, opts \\ []) do
+    Interface.validate!(module)
     seed = Keyword.fetch!(opts, :initial_seed)
     max_runs = Keyword.get(opts, :max_runs, 50)
     compress_aware = Keyword.get(opts, :compress_aware, true)
@@ -179,6 +191,8 @@ defmodule Crdtcheck.Properties do
   defp run_reads(module, trace, schedule) do
     module |> Harness.run(trace, schedule) |> then(&Harness.reads(module, &1))
   end
+
+  defp map_reads?(reads), do: Enum.all?(reads, fn {_replica, read} -> is_map(read) end)
 
   defp stale_snapshot(module, %{ops: ops} = trace) do
     case Enum.find_index(ops, fn

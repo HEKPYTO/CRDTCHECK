@@ -29,6 +29,12 @@ defmodule Crdtcheck.OracleTest do
     end
   end
 
+  test "oracle defaults to the full schedule" do
+    trace = %{replicas: [1, 2], ops: [{:add, 1, :a, 1}, {:add, 2, :b, 2}]}
+
+    assert Oracle.run(trace) == Oracle.run(trace, @full)
+  end
+
   test "oracle agrees with unmutated fixture, seed set A" do
     assert {:ok, _metadata} =
              StreamData.check_all(
@@ -90,7 +96,7 @@ defmodule Crdtcheck.OracleTest do
     assert Oracle.run(trace, @full) == %{1 => %{a: 2}, 2 => %{a: 2}}
   end
 
-  test "correct fixture compress keeps the winner (M5 control)" do
+  test "unmutated fixture compress keeps the winner (M5 control)" do
     trace = %{
       replicas: [1, 2],
       ops: [{:add, 1, :a, 1}, {:add, 1, :a, 2}, {:compress, 1}]

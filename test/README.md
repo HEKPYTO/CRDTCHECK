@@ -1,0 +1,33 @@
+# test
+
+ExUnit suite for CRDTCHECK.
+
+## Layout
+
+- `test/crdtcheck_test.exs`: public entry point, artifact encoding, replay,
+  and ExUnit sugar.
+- `test/crdtcheck/`: seam tests and integration tests.
+- `test/support/`: fixtures and mutants used only by tests.
+
+See [`crdtcheck/README.md`](crdtcheck/README.md) for the test file index and
+[`support/README.md`](support/README.md) for fixtures.
+
+## Commands
+
+```sh
+mix test
+mix test --cover
+mix format --check-formatted
+MIX_ENV=test mix compile --warnings-as-errors
+```
+
+The harness and kit tests are pure and seeded. The real-library fixture runs
+sequentially because its timestamps come from the runtime clock. Tests use no
+sleeps, processes, timers, distribution, or wall-clock assertions. Test-support
+modules are excluded from the coverage threshold.
+
+## Gates
+
+Pre-commit runs formatting and compile-warning checks. CI runs formatting,
+compilation with warnings as errors, the test suite, coverage, the markdown
+policy check, and `mix hex.build`. No tests run in pre-commit.

@@ -6,3 +6,9 @@ repos:
         entry: mix format --check-formatted
         language: system
         types: [elixir]
+      - id: mix-compile
+        name: mix compile --warnings-as-errors
+        entry: env MIX_ENV=test mix compile --warnings-as-errors
+        language: system
+        pass_filenames: false
+        types: [elixir]

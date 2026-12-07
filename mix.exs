@@ -8,9 +8,10 @@ defmodule Crdtcheck.MixProject do
       elixir: "~> 1.20",
       start_permanent: Mix.env() == :prod,
       description:
-        "Multi-replica conformance tester for Elixir CRDTs: generated faulty-network traces, spec-oracle expected-state checking, shrinking counterexamples.",
+        "Multi-replica conformance tester for Elixir CRDTs: generated partition/heal traces, spec-oracle expected-state checking, shrinking counterexamples.",
       package: package(),
       elixirc_paths: elixirc_paths(Mix.env()),
+      test_coverage: [ignore_modules: [~r/^Crdtcheck\.TestSupport\./]],
       deps: deps()
     ]
   end
@@ -20,7 +21,7 @@ defmodule Crdtcheck.MixProject do
 
   defp package do
     [
-      licenses: ["MIT"],
+      licenses: ["Apache-2.0"],
       links: %{"GitHub" => "https://github.com/HEKPYTO/CRDTCHECK"},
       files: ["lib", ".formatter.exs", "mix.exs", "README*", "LICENSE*"]
     ]
@@ -36,7 +37,7 @@ defmodule Crdtcheck.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:stream_data, "~> 1.0", only: [:test, :dev]},
+      {:stream_data, "~> 1.0", runtime: false},
       {:delta_crdt, "~> 0.6.5", only: [:test]}
     ]
   end

@@ -1,9 +1,9 @@
 defmodule Crdtcheck.Report do
   @moduledoc """
-  Counterexample reporter (architecture §3.6).
+  Counterexample reporter.
 
-  An artifact bundles one run — `%{module, trace, schedule, property, seed,
-  reads, oracle_reads, oracle_diff, result}` — and replays from those fields
+  An artifact bundles one run: `%{module, trace, schedule, property, seed,
+  reads, oracle_reads, oracle_diff, result}`. It replays from those fields
   alone. `encode/1` renders plain data as byte-stable JSON (sorted map keys),
   so equal artifacts encode to identical bytes.
   """
@@ -67,9 +67,9 @@ defmodule Crdtcheck.Report do
   end
 
   @doc """
-  Byte-stable JSON encoding of plain data (maps with atom/string keys,
-  lists, tuples as arrays, atoms, integers, strings, booleans, `nil`).
-  Map keys are sorted, so equal values encode to identical bytes.
+  Byte-stable JSON encoding of plain data (maps with atom, string, or integer
+  keys; lists; tuples as arrays; atoms; integers; floats; strings; booleans;
+  `nil`). Map keys are sorted, so equal values encode to identical bytes.
   """
   def encode(value), do: do_encode(value)
 
@@ -102,8 +102,52 @@ defmodule Crdtcheck.Report do
   end
 
   defp do_encode(value) when is_integer(value), do: Integer.to_string(value)
-  defp do_encode(value) when is_binary(value), do: inspect(value)
+
+  defp do_encode(value) when is_binary(value) do
+    "\"" <> escape(value) <> "\""
+  end
+
   defp do_encode(value) when is_float(value), do: inspect(value)
+
+  defp escape(<<>>), do: ""
+
+  defp escape(<<char::utf8, rest::binary>>) do
+    escaped =
+      case char do
+        ?" ->
+          "\\\""
+
+        ?\\ ->
+          "\\\\"
+
+        ?\b ->
+          "\\b"
+
+        ?\f ->
+          "\\f"
+
+        ?\n ->
+          "\\n"
+
+        ?\r ->
+          "\\r"
+
+        ?\t ->
+          "\\t"
+
+        char when char < 0x20 ->
+          "\\u" <> String.pad_leading(Integer.to_string(char, 16), 4, "0")
+
+        char ->
+          <<char::utf8>>
+      end
+
+    escaped <> escape(rest)
+  end
+
+  defp escape(<<byte, rest::binary>>) do
+    "\\u00" <> Base.encode16(<<byte>>, case: :lower) <> escape(rest)
+  end
 
   defp key_to_string(key) when is_atom(key), do: Atom.to_string(key)
   defp key_to_string(key) when is_binary(key), do: key

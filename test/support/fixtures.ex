@@ -1,6 +1,6 @@
 defmodule Crdtcheck.TestSupport.AwlwwFixture do
   @moduledoc """
-  Minimal correct AW-LWW map implementing the duck interface, for Phase 1
+  Minimal unmutated AW-LWW map implementing the duck interface, for Phase 1
   fixture tests. Not shipped semantics: a test fixture only.
 
   State: active element dots, causal context (all dots ever seen), and
@@ -109,6 +109,20 @@ defmodule Crdtcheck.TestSupport.AwlwwFixture do
       _ -> Enum.max(counters) + 1
     end
   end
+end
+
+defmodule Crdtcheck.TestSupport.NoCompressFixture do
+  @moduledoc "AWLWWMap fixture whose compress_dots/1 raises; asserts compress options are forwarded."
+  alias Crdtcheck.TestSupport.AwlwwFixture
+
+  defdelegate new, to: AwlwwFixture
+  defdelegate add(key, value, node_id, state), to: AwlwwFixture
+  defdelegate remove(key, node_id, state), to: AwlwwFixture
+  defdelegate join(a, b, keys), to: AwlwwFixture
+  defdelegate read(state), to: AwlwwFixture
+  defdelegate read(state, key), to: AwlwwFixture
+
+  def compress_dots(_state), do: raise("compress_dots must not be called")
 end
 
 defmodule Crdtcheck.TestSupport.MissingStub do

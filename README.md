@@ -1,21 +1,55 @@
-# CRDTCHECK — multi-replica conformance tester for Elixir CRDTs
+# CRDTCHECK
 
-A Hex test library that generates multi-replica operation traces over faulty
-networks (reorder, duplicate, drop, partition) and checks CRDTs against an
-independent spec oracle: convergence plus expected-state equality, with
-shrinking replayable counterexamples.
+[![Elixir](https://img.shields.io/badge/elixir-1.20-purple.svg)](https://elixir-lang.org)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-**Status:** Phases 1–4 complete and measured (see below); not yet published.
-Duck-interface validator, trace/schedule generators (including
-compress-aware traces), pure rounds harness, independent spec oracle,
-normative properties, reference models, flagship validation against the
-real `DeltaCrdt.AWLWWMap`, and the ExUnit layer below. Results are
-evidence within the stated seeds and budgets, never proof that a CRDT is
-correct.
+**Status:** release candidate, version 0.1.0, not published to Hex.
+
+CRDTCHECK is a Hex test library for Elixir CRDTs. It generates seeded
+multi-replica operation traces, applies partition and heal schedules, runs a
+pure rounds-based sync harness, and checks every replica against an independent
+spec oracle. Failures shrink to a replayable JSON artifact. Passing is evidence
+within the stated seeds and budgets, never a proof that a CRDT is correct.
+
+## Features
+
+- Duck-interface validation for modules with `new/0`, `add/4`, `remove/3`,
+  `compress_dots/1`, `join/3`, `read/1`, and `read/2`.
+- StreamData trace and schedule generators, including compress-aware traces.
+- Pure harness with no processes, timers, distribution, sleeps, or wall-clock
+  assertions.
+- Rounds-protocol sync: repeated current-full-state exchange, matching Merkle
+  anti-entropy. One-shot historical payload delivery is not used.
+- Independent abstract id-set oracle for add-wins and observed-remove map
+  semantics. The oracle never calls the module under test.
+- Normative properties: spec, convergence, heal-equivalence, idempotence, and
+  no-resurrection.
+- Deterministic artifacts with sorted keys, JSON encoding, shrinking, and
+  replay from the artifact alone.
+- Reference fixtures for GCounter, PNCounter, ORSet, and LWWRegister, plus
+  eight normative mutant classes and the M1, M2, M4, and M5 spike classes.
+
+## Prerequisites
+
+- Elixir 1.20 or newer.
+- Erlang/OTP 28 or newer.
+- Hex (`mix local.hex`).
 
 ## Quick start
 
-Consumers add it test-scoped: `{:crdtcheck, "~> 0.1", only: [:test, :dev]}`.
+Add CRDTCHECK as a test dependency:
+
+```elixir
+def deps do
+  [
+    {:crdtcheck, "~> 0.1", only: [:test, :dev]}
+  ]
+end
+```
+
+Run `mix deps.get`.
+
+Define a test:
 
 ```elixir
 defmodule MyCrdtTest do
@@ -25,37 +59,75 @@ defmodule MyCrdtTest do
 end
 ```
 
-`check_crdt/2` runs the `:spec` property (oracle reads == real reads at
-quiescence) over generated traces and schedules. On failure the test raises
-with the shrunk artifact (seed, trace, schedule, diff) as its message;
-`Crdtcheck.replay/1` recomputes it from the artifact alone.
+`check_crdt/2` runs the spec property over seeded compress-aware traces and
+schedules. A failure raises with the shrunk artifact. Recompute it with
+`Crdtcheck.replay/1`.
 
-## Measured (fixed seeds, recorded budgets)
+For modules whose `compress_dots/1` cannot tolerate repeated calls, disable
+compress generation:
 
-Seeded `:spec` runs (`max_runs: 100`, seeds `{1, 2, 3}` and `{10, 20, 30}`):
-spike mutants M1 (remove keeps dots), M2 (join context truncation),
-M4 (join drops intersection), and M5 (compress keeps min) are each killed
-within 24 successful runs; the unmutated fixture and the real
-`DeltaCrdt.AWLWWMap` (delta_crdt 0.6.5) survive 50-run budgets at the same
-seeds. The normative-8 mutant suite is killed 8/8 on its recorded traces.
-Shipped top-level `lib/` modules are 92–100% covered (nested exception
-module 67%; test-support excluded).
-Known upstream limit: delta_crdt 0.6.5 `compress_dots/1` raises on an
-already-compressed state, so flagship random traces exclude compress ops
-(compress-aware random coverage runs against the kit fixture).
+```elixir
+check_crdt DeltaCrdt.AWLWWMap,
+  initial_seed: {1, 2, 3},
+  max_runs: 50,
+  compress_aware: false,
+  include_compress: false
+```
+
+The current `delta_crdt` 0.6.5 `compress_dots/1` raises when called on an
+already-compressed state. The kit fixture still covers compress-aware traces.
+
+## Evidence
+
+The ExUnit suite uses fixed seeds and recorded budgets.
+
+| Target | Evidence |
+|---|---|
+| Kit AWLWWMap fixture | spec oracle agreement at three fixed seed sets with compress-aware traces |
+| `DeltaCrdt.AWLWWMap` 0.6.5 | spec oracle agreement at two fixed seed sets with compress disabled |
+| M1, M2, M4 classes | hand traces distinguish each mutant from its reference behavior |
+| M5 class | generated compress-aware runs catch MutantCompress |
+| Eight normative mutants | hand traces distinguish each mutant from its reference model |
+
+- Manual 100-run spec checks on the real library pass at seeds `{1, 2, 3}`
+  and `{10, 20, 30}` with compress disabled.
+- `mix test`: 70 tests.
+- Shipped `lib/` coverage: 92-100 percent (the nested exception module is 67
+  percent; test support is excluded).
+- The real library integration is pinned to `delta_crdt` 0.6.5.
+- Results are evidence within the recorded seeds and budgets, never proof.
 
 ## Development
 
 ```sh
 mix deps.get
 mix format --check-formatted
+MIX_ENV=test mix compile --warnings-as-errors
 mix test
+mix test --cover
+mix hex.build
 ```
+
+The harness and kit runs are pure and seeded. The real-library fixture runs
+sequentially because `AWLWWMap.add` timestamps come from the runtime clock.
+The tests use no sleeps, processes, timers, distribution, or wall-clock
+assertions.
+
+## Documentation
+
+- [`lib/README.md`](lib/README.md): shipped modules and contracts.
+- [`lib/crdtcheck/README.md`](lib/crdtcheck/README.md): core seams.
+- [`lib/crdtcheck/models/README.md`](lib/crdtcheck/models/README.md): reference fixtures.
+- [`test/README.md`](test/README.md): test layout and commands.
+- [`test/crdtcheck/README.md`](test/crdtcheck/README.md): test file index.
+- [`test/support/README.md`](test/support/README.md): fixtures and mutants.
 
 ## Changelog
 
-0.1.0 (unreleased): interface validation, generators, rounds harness,
-spec oracle, properties and reporter, reference models (GCounter,
-PNCounter, ORSet, LWWRegister), normative mutant suite, ExUnit sugar.
+0.1.0 (unreleased): interface validation, generators, rounds harness, spec
+oracle, properties and reporter, reference models, normative mutants, and
+ExUnit sugar.
 
-Licence: MIT (see `LICENSE`).
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

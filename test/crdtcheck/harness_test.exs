@@ -37,6 +37,18 @@ defmodule Crdtcheck.HarnessTest do
     assert reads == %{1 => %{}, 2 => %{}}
   end
 
+  test "default schedule syncs all replicas" do
+    trace = %{replicas: [1, 2], ops: [{:add, 1, :a, 1}, {:add, 2, :b, 2}]}
+
+    reads =
+      AwlwwFixture
+      |> Harness.run(trace)
+      |> then(&Harness.reads(AwlwwFixture, &1))
+
+    assert Harness.default_schedule() == @full
+    assert reads == %{1 => %{a: 1, b: 2}, 2 => %{a: 1, b: 2}}
+  end
+
   test "same trace and schedule execute identically twice" do
     trace = %{
       replicas: [1, 2],

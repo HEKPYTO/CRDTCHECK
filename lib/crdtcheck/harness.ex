@@ -1,6 +1,6 @@
 defmodule Crdtcheck.Harness do
   @moduledoc """
-  Pure replica harness (architecture §3.3).
+  Pure replica harness.
 
   Local execution applies each op exactly as the engine does
   (`delta = apply(module, fun, [key | rest] ++ [node_id, state])`, then

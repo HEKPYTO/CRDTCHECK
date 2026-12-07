@@ -1,0 +1,44 @@
+# lib
+
+Shipped CRDTCHECK code. Everything here is included in the Hex package.
+
+## Modules
+
+| Module | Role |
+|---|---|
+| `Crdtcheck` | Public entry point and ExUnit `check_crdt/1,2` sugar. |
+| `Crdtcheck.Interface` | Duck-interface validation and read-level smoke checks. |
+| `Crdtcheck.Gen` | StreamData generators for traces and schedules. |
+| `Crdtcheck.Harness` | Pure local execution and rounds-protocol sync. |
+| `Crdtcheck.Oracle` | Independent abstract id-set spec oracle. |
+| `Crdtcheck.Properties` | Normative property checks and seeded `check_all/3`. |
+| `Crdtcheck.Report` | Deterministic artifacts, JSON encoding, and replay. |
+| `Crdtcheck.Models.*` | Reference fixtures, not production CRDTs. |
+
+See [`crdtcheck/README.md`](crdtcheck/README.md) for the core seam contracts
+and [`crdtcheck/models/README.md`](crdtcheck/models/README.md) for the
+reference fixtures.
+
+## Contract
+
+A duck-interface module provides `new/0`, `add/4`, `remove/3`,
+`compress_dots/1`, `join/3`, `read/1`, and `read/2`. Operations are applied as
+`apply(module, fun, [key | rest] ++ [node_id, state])` and merged with
+`join(state, delta, [key])`.
+
+The harness is pure. Sync uses repeated current-full-state exchange rounds.
+It never distributes messages, starts processes, sleeps, or reads the wall
+clock. The oracle is independent code and never calls the module under test.
+
+## Checks
+
+```sh
+mix test
+mix test --cover
+mix format --check-formatted
+MIX_ENV=test mix compile --warnings-as-errors
+mix hex.build
+```
+
+Passing tests are evidence within the recorded seeds and budgets, not a proof
+of CRDT correctness.

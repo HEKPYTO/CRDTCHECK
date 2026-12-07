@@ -2,7 +2,7 @@ defmodule CrdtcheckTest do
   use ExUnit.Case, async: true
 
   alias Crdtcheck.Report
-  alias Crdtcheck.TestSupport.{AwlwwFixture, MutantJoin, MutantRemove}
+  alias Crdtcheck.TestSupport.{AwlwwFixture, MutantJoin, MutantRemove, NoCompressFixture}
 
   @full %{partition_groups: :full, heal_after_rounds: 0}
 
@@ -50,5 +50,14 @@ defmodule CrdtcheckTest do
 
   test "encode covers float values, integer keys, and string keys" do
     assert Report.encode(%{"k" => 1.5, 2 => :v}) == ~s({"2":"v","k":1.5})
+  end
+
+  test "check_crdt forwards compress options to the generator" do
+    assert Crdtcheck.__run_check__(NoCompressFixture,
+             initial_seed: {1, 2, 3},
+             max_runs: 5,
+             compress_aware: false,
+             include_compress: false
+           ) == :ok
   end
 end

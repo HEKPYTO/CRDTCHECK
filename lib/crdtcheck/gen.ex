@@ -1,6 +1,6 @@
 defmodule Crdtcheck.Gen do
   @moduledoc """
-  Trace and schedule generators (architecture §3.2).
+  Trace and schedule generators.
 
   A trace is `%{replicas: [id], ops: [op]}` where an op is
   `{:add, replica, key, value}`, `{:remove, replica, key}`, or
@@ -21,6 +21,11 @@ defmodule Crdtcheck.Gen do
   @doc "Generator of traces over 1 to `max_replicas` replicas (default 3)."
   def trace_generator(opts \\ []) do
     max_replicas = Keyword.get(opts, :max_replicas, 3)
+
+    unless is_integer(max_replicas) and max_replicas > 0 do
+      raise ArgumentError, "max_replicas must be a positive integer"
+    end
+
     compress_aware = Keyword.get(opts, :compress_aware, false)
     include_compress = Keyword.get(opts, :include_compress, true)
 
