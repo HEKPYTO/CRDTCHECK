@@ -59,4 +59,15 @@ defmodule Crdtcheck.LiveTest do
       Live.run(AwlwwFixture, trace, @full)
     end
   end
+
+  test "live run uses the default full schedule" do
+    assert {:ok, %{oracle_diff: %{}}} =
+             Live.run(AwlwwFixture, %{replicas: [1], ops: [{:add, 1, :a, 1}]})
+  end
+
+  test "replica start and unknown operation" do
+    assert {:ok, pid} = Crdtcheck.Live.Replica.start({AwlwwFixture, 1})
+    assert catch_exit(GenServer.call(pid, {:apply, {:unknown, 1}}))
+    refute Process.alive?(pid)
+  end
 end

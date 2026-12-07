@@ -64,4 +64,29 @@ defmodule Crdtcheck.DistributedTest do
                end
              )
   end
+
+  @tag :distributed
+  test "rejects too many replicas before starting nodes" do
+    trace = %{replicas: Enum.to_list(1..33), ops: []}
+
+    assert_raise ArgumentError, ~r/at most 32/, fn ->
+      Distributed.run(DeltaCrdt.AWLWWMap, trace)
+    end
+  end
+
+  @tag :distributed
+  test "rejects non-list replicas" do
+    assert_raise ArgumentError, "replicas must be a list", fn ->
+      Distributed.run(DeltaCrdt.AWLWWMap, %{replicas: :bad, ops: []})
+    end
+  end
+
+  @tag :distributed
+  test "re-raises an invalid operation from the coordinated run" do
+    trace = %{replicas: [1], ops: [{:bad, 1}]}
+
+    assert_raise FunctionClauseError, fn ->
+      Distributed.run(DeltaCrdt.AWLWWMap, trace)
+    end
+  end
 end

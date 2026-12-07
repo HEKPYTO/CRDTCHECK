@@ -126,4 +126,25 @@ defmodule Crdtcheck.GenTest do
                valid?
              )
   end
+
+  test "op generator defaults to compress operations" do
+    assert {:ok, _metadata} =
+             StreamData.check_all(
+               Gen.op_generator([1, 2]),
+               [initial_seed: {1, 2, 3}, max_runs: 5],
+               fn _op -> {:ok, :op} end
+             )
+  end
+
+  test "empty replica schedules use full sync" do
+    assert {:ok, _metadata} =
+             StreamData.check_all(
+               Gen.schedule_generator([]),
+               [initial_seed: {1, 2, 3}, max_runs: 1],
+               fn
+                 %{partition_groups: :full} -> {:ok, :full}
+                 other -> {:error, other}
+               end
+             )
+  end
 end

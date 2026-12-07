@@ -1,3 +1,19 @@
+defmodule Crdtcheck.TestSupport.ThrowingTarget do
+  def check_all(_opts), do: throw(:ci_boom)
+end
+
+defmodule Crdtcheck.TestSupport.TupleFailureTarget do
+  def check_all(_opts) do
+    {:error,
+     %{
+       seed: {1, 2, 3},
+       target: __MODULE__,
+       shrunk_failure:
+         {%{replicas: [1], ops: []}, %{partition_groups: :full, heal_after_rounds: 0}}
+     }}
+  end
+end
+
 defmodule Crdtcheck.CITest do
   use ExUnit.Case, async: true
 
@@ -130,5 +146,89 @@ defmodule Crdtcheck.CITest do
     after
       File.rm_rf!(dir)
     end
+  end
+
+  test "accepts list configs and non-map configs" do
+    assert %{status: :fail, error: "no targets configured"} = CI.run(targets: [])
+    assert %{status: :fail, error: "no targets configured"} = CI.run(:not_a_config)
+  end
+
+  test "missing seed becomes a failure" do
+    report = CI.run(%{targets: [%{module: AwlwwFixture, property: :spec}]})
+
+    assert [%{status: :fail, message: message}] = report.targets
+    assert message =~ "initial_seed"
+  end
+
+  test "thrown target failure and tuple shrunk failure are retained" do
+    thrown =
+      CI.run(%{
+        targets: [
+          %{
+            target: Crdtcheck.TestSupport.ThrowingTarget,
+            initial_seed: {1, 2, 3},
+            max_runs: 1
+          }
+        ]
+      })
+
+    assert [%{status: :fail, message: message}] = thrown.targets
+    assert message =~ "ci_boom"
+
+    tuple =
+      CI.run(%{
+        targets: [
+          %{
+            target: Crdtcheck.TestSupport.TupleFailureTarget,
+            initial_seed: {1, 2, 3},
+            max_runs: 1
+          }
+        ]
+      })
+
+    assert [%{status: :fail, shrunk_failure: %{trace: _, schedule: _}}] = tuple.targets
+  end
+
+  test "JUnit handles empty, long, and incomplete messages" do
+    path =
+      Path.join(
+        System.tmp_dir!(),
+        "crdtcheck-junit-edge-#{System.unique_integer([:positive])}.xml"
+      )
+
+    report = %{
+      targets: [
+        %{
+          module: String,
+          property: :spec,
+          status: :fail,
+          message: "",
+          duration_ms: 0
+        },
+        %{
+          module: String,
+          property: :spec,
+          status: :fail,
+          message: String.duplicate("x", 70_000),
+          duration_ms: 0
+        },
+        %{
+          module: String,
+          property: :spec,
+          status: :fail,
+          message: <<0xC3>>,
+          duration_ms: 0
+        }
+      ],
+      failures: 3,
+      duration_ms: 0
+    }
+
+    CI.write_junit(report, path)
+    xml = File.read!(path)
+    File.rm!(path)
+
+    assert String.contains?(xml, "x")
+    assert String.contains?(xml, "�")
   end
 end

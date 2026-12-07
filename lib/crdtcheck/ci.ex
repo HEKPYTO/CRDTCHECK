@@ -174,14 +174,9 @@ defmodule Crdtcheck.CI do
     end
   end
 
-  defp target_module(target) when is_map(target), do: Map.get(target, :module)
-  defp target_module(target) when is_list(target), do: Keyword.get(target, :module)
+  defp target_module(target), do: Map.get(target, :module)
 
-  defp target_property(target) when is_map(target),
-    do: Map.get(target, :property, @defaults.property)
-
-  defp target_property(target) when is_list(target),
-    do: Keyword.get(target, :property, @defaults.property)
+  defp target_property(target), do: Map.get(target, :property, @defaults.property)
 
   defp config_get(config, key, default) when is_map(config), do: Map.get(config, key, default)
 
@@ -191,7 +186,6 @@ defmodule Crdtcheck.CI do
   defp config_get(_config, _key, default), do: default
 
   defp get(config, key, default) when is_map(config), do: Map.get(config, key, default)
-  defp get(config, key, default) when is_list(config), do: Keyword.get(config, key, default)
 
   defp fetch!(config, key) do
     case get(config, key, :__missing__) do

@@ -121,9 +121,6 @@ defmodule Crdtcheck.TargetRunner do
         {:ok, info} ->
           {:ok, info}
 
-        :skip ->
-          {:ok, %{property: property, skipped: true}}
-
         {:error, info} ->
           message =
             "target #{inspect(target)} property #{inspect(property)} failed (seed #{inspect(seed)})"
@@ -150,7 +147,7 @@ defmodule Crdtcheck.TargetRunner do
            target: target,
            seed: seed,
            property: property,
-           shrunk_failure: normalize_failure(metadata.shrunk_failure),
+           shrunk_failure: metadata.shrunk_failure,
            nodes_visited: metadata.nodes_visited,
            successful_runs: metadata.successful_runs,
            message:
@@ -158,9 +155,6 @@ defmodule Crdtcheck.TargetRunner do
          }}
     end
   end
-
-  defp normalize_failure({trace, schedule}), do: %{trace: trace, schedule: schedule}
-  defp normalize_failure(other), do: other
 
   defp replay_input(%{trace: trace, schedule: schedule}), do: {trace, schedule}
   defp replay_input([trace, schedule]), do: {trace, schedule}

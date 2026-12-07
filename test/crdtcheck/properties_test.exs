@@ -94,4 +94,12 @@ defmodule Crdtcheck.PropertiesTest do
     assert failure.module == MutantCompress
     assert failure.property_result.oracle_diff != %{}
   end
+
+  test "properties and default check_all property" do
+    assert :spec in Properties.properties()
+    assert_raise KeyError, fn -> Properties.check_all(AwlwwFixture) end
+
+    assert {:ok, %{property: :spec}} =
+             Properties.check_all(AwlwwFixture, :spec, initial_seed: {5, 6, 7}, max_runs: 1)
+  end
 end
