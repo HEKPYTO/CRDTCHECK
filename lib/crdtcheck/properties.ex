@@ -109,13 +109,17 @@ defmodule Crdtcheck.Properties do
     seed = Keyword.fetch!(opts, :initial_seed)
     max_runs = Keyword.get(opts, :max_runs, 50)
     compress_aware = Keyword.get(opts, :compress_aware, true)
+    include_compress = Keyword.get(opts, :include_compress, true)
 
     generator =
-      StreamData.bind(Gen.trace_generator(compress_aware: compress_aware), fn trace ->
-        StreamData.map(Gen.schedule_generator(trace.replicas), fn schedule ->
-          {trace, schedule}
-        end)
-      end)
+      StreamData.bind(
+        Gen.trace_generator(compress_aware: compress_aware, include_compress: include_compress),
+        fn trace ->
+          StreamData.map(Gen.schedule_generator(trace.replicas), fn schedule ->
+            {trace, schedule}
+          end)
+        end
+      )
 
     check = fn {trace, schedule} ->
       case run_property(module, property, trace, schedule) do

@@ -18,8 +18,7 @@ defmodule Crdtcheck.InterfaceTest do
                compress_dots: 1,
                join: 3,
                read: 1,
-               read: 2,
-               node_ids_in_use: 1
+               read: 2
              ]
            }
 

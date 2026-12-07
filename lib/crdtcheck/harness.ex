@@ -20,6 +20,7 @@ defmodule Crdtcheck.Harness do
   @doc "Execute a trace locally. Returns `%{replica_id => state}`."
   def execute(module, %{replicas: replicas, ops: ops}) do
     initial = Map.new(replicas, fn replica -> {replica, module.new()} end)
+
     Enum.reduce(ops, initial, fn op, states -> apply_op(module, states, op) end)
   end
 

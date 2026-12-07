@@ -22,12 +22,16 @@ defmodule Crdtcheck.Gen do
   def trace_generator(opts \\ []) do
     max_replicas = Keyword.get(opts, :max_replicas, 3)
     compress_aware = Keyword.get(opts, :compress_aware, false)
+    include_compress = Keyword.get(opts, :include_compress, true)
 
     StreamData.bind(StreamData.integer(1..max_replicas), fn n ->
       replicas = Enum.to_list(1..n)
 
       StreamData.bind(
-        StreamData.list_of(op_generator(replicas), min_length: 1, max_length: 12),
+        StreamData.list_of(op_generator(replicas, include_compress),
+          min_length: 1,
+          max_length: 12
+        ),
         fn ops ->
           if compress_aware do
             StreamData.map(StreamData.integer(0..length(ops)), fn position ->
@@ -43,8 +47,8 @@ defmodule Crdtcheck.Gen do
   end
 
   @doc "Generator of single ops over the given replicas."
-  def op_generator(replicas) do
-    StreamData.frequency([
+  def op_generator(replicas, include_compress \\ true) do
+    add =
       {5,
        StreamData.bind(StreamData.member_of(replicas), fn replica ->
          StreamData.bind(StreamData.member_of(@keys), fn key ->
@@ -52,18 +56,23 @@ defmodule Crdtcheck.Gen do
              {:add, replica, key, value}
            end)
          end)
-       end)},
+       end)}
+
+    remove =
       {2,
        StreamData.bind(StreamData.member_of(replicas), fn replica ->
          StreamData.map(StreamData.member_of(@keys), fn key ->
            {:remove, replica, key}
          end)
-       end)},
+       end)}
+
+    compress =
       {1,
        StreamData.map(StreamData.member_of(replicas), fn replica ->
          {:compress, replica}
        end)}
-    ])
+
+    StreamData.frequency(if include_compress, do: [add, remove, compress], else: [add, remove])
   end
 
   @doc "Generator of schedules over the given replicas (full sync or one partition split)."

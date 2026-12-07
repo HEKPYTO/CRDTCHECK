@@ -36,7 +36,8 @@ defmodule Crdtcheck.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:stream_data, "~> 1.0", only: [:test, :dev]}
+      {:stream_data, "~> 1.0", only: [:test, :dev]},
+      {:delta_crdt, "~> 0.6.5", only: [:test]}
     ]
   end
 end

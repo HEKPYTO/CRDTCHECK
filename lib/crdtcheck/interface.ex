@@ -3,7 +3,8 @@ defmodule Crdtcheck.Interface do
   Duck-interface validator for CRDT modules (architecture §3.1).
 
   Required callbacks: `new/0`, `compress_dots/1`, `join/3`, `read/1`,
-  `read/2`, `node_ids_in_use/1`. Ops are applied by the harness as
+  `read/2` (the set the delta_crdt_ex 0.6.5 engine actually calls; the real
+  `DeltaCrdt.AWLWWMap` has no `node_ids_in_use/1`). Ops are applied by the harness as
   `apply(module, fun, [key | rest] ++ [node_id, state])` and merged via
   `join(state, delta, [key])`.
   """
@@ -24,8 +25,7 @@ defmodule Crdtcheck.Interface do
     {:compress_dots, 1},
     {:join, 3},
     {:read, 1},
-    {:read, 2},
-    {:node_ids_in_use, 1}
+    {:read, 2}
   ]
 
   @doc "Required `{function, arity}` pairs, in validation order."
