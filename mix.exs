@@ -21,7 +21,7 @@ defmodule Crdtcheck.MixProject do
   defp package do
     [
       licenses: ["MIT"],
-      links: %{},
+      links: %{"GitHub" => "https://github.com/HEKPYTO/CRDTCHECK"},
       files: ["lib", ".formatter.exs", "mix.exs", "README*", "LICENSE*"]
     ]
   end
