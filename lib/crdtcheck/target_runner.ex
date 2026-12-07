@@ -3,7 +3,8 @@ defmodule Crdtcheck.TargetRunner do
   Seeded rounds runner for `Crdtcheck.Target` modules.
 
   Supports `:spec`, `:convergence`, `:heal_equivalence`, and `:idempotence`.
-  `:no_resurrection` is target-specific and returns `:skip`. The target owns
+  `:no_resurrection` is target-specific; `run_property/4` returns `:skip` for
+  it, and `check_all/2` reports it as an unsupported failure. The target owns
   its trace generator and independent oracle; this runner owns the partition
   rounds and two full heal rounds.
   """
@@ -83,6 +84,27 @@ defmodule Crdtcheck.TargetRunner do
     property = Keyword.get(opts, :property, :spec)
     max_runs = Keyword.get(opts, :max_runs, 50)
 
+    if property == :no_resurrection do
+      {:error,
+       %{
+         target: target,
+         property: property,
+         seed: seed,
+         message:
+           "target #{inspect(target)} property :no_resurrection is not supported; returning a failing result"
+       }}
+    else
+      do_check_all(target, property, seed, max_runs, opts)
+    end
+  end
+
+  @doc "Replay a target failure from its shrunk trace and schedule."
+  def replay(%{target: target, property: property, shrunk_failure: failure}) do
+    {trace, schedule} = replay_input(failure)
+    run_property(target, property, trace, schedule)
+  end
+
+  defp do_check_all(target, property, seed, max_runs, opts) do
     generator =
       StreamData.bind(target.trace_generator(opts), fn trace ->
         StreamData.map(Gen.schedule_generator(trace.replicas), fn schedule ->
@@ -107,6 +129,7 @@ defmodule Crdtcheck.TargetRunner do
              target: target,
              trace: trace,
              schedule: schedule,
+             property: property,
              property_result: info,
              message: message
            }}
@@ -122,7 +145,8 @@ defmodule Crdtcheck.TargetRunner do
          %{
            target: target,
            seed: seed,
-           shrunk_failure: metadata.shrunk_failure,
+           property: property,
+           shrunk_failure: normalize_failure(metadata.shrunk_failure),
            nodes_visited: metadata.nodes_visited,
            successful_runs: metadata.successful_runs,
            message:
@@ -130,6 +154,14 @@ defmodule Crdtcheck.TargetRunner do
          }}
     end
   end
+
+  defp normalize_failure({trace, schedule}), do: %{trace: trace, schedule: schedule}
+  defp normalize_failure(other), do: other
+
+  defp replay_input(%{trace: trace, schedule: schedule}), do: {trace, schedule}
+  defp replay_input([trace, schedule]), do: {trace, schedule}
+  defp replay_input({trace, schedule}), do: {trace, schedule}
+  defp replay_input(other), do: raise("target failure has no replay input: #{inspect(other)}")
 
   @doc "Execute a trace and schedule to quiescence."
   def run(target, trace, schedule) do

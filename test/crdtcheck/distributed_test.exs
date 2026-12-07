@@ -16,6 +16,15 @@ defmodule Crdtcheck.DistributedTest do
   @partitioned %{partition_groups: [[1], [2]], heal_after_rounds: 1}
 
   @tag :distributed
+  test "rejects duplicate replica IDs before starting nodes" do
+    trace = %{replicas: [1, 1], ops: []}
+
+    assert_raise ArgumentError, "replica IDs must be unique", fn ->
+      Distributed.run(DeltaCrdt.AWLWWMap, trace)
+    end
+  end
+
+  @tag :distributed
   test "distributed peer replicas agree with the independent oracle" do
     assert {:ok, info} = Distributed.run(DeltaCrdt.AWLWWMap, @trace, @partitioned)
     assert info.oracle_diff == %{}

@@ -19,6 +19,19 @@ defmodule Crdtcheck.TargetTest do
              TargetRunner.check_all(BadMapTarget, initial_seed: {1, 2, 3}, max_runs: 5)
 
     assert failure.message =~ "property :spec failed"
+    assert %{trace: _, schedule: _} = failure.shrunk_failure
+    assert {:error, _} = Crdtcheck.replay(failure)
+  end
+
+  test "target runner rejects unsupported no-resurrection" do
+    assert {:error, failure} =
+             TargetRunner.check_all(MapTarget,
+               property: :no_resurrection,
+               initial_seed: {1, 2, 3},
+               max_runs: 1
+             )
+
+    assert failure.message =~ "not supported"
   end
 
   test "target runner supports convergence and idempotence" do

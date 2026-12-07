@@ -46,6 +46,8 @@ defmodule Crdtcheck.CITest do
     assert report.status == :fail
     assert [%{status: :fail, message: message}] = report.targets
     assert message =~ "property :spec failed"
+    assert %{trace: _, schedule: _} = shrunk
+    assert target == BadMapTarget
   end
 
   test "fails when no targets are configured" do

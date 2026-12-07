@@ -37,3 +37,7 @@ bench-soak.json
 !LICENSE
 docs/
 
+
+# Vendored riak_dt build artifacts.
+/test/support/riak_dt/_build/
+/test/support/riak_dt/.rebar3/

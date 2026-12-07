@@ -6,9 +6,9 @@ ExUnit suite for CRDTCHECK.
 
 - `test/crdtcheck_test.exs`: public entry point, artifact encoding, replay,
   and ExUnit sugar.
-- `test/crdtcheck/`: seam tests, CI, live, distributed, and integration
-  tests.
-- `test/support/`: fixtures and mutants used only by tests.
+- `test/crdtcheck/`: seam tests, CI, live, distributed, target, and
+  integration tests.
+- `test/support/`: target adapters, fixtures, and mutants used only by tests.
 
 See [`crdtcheck/README.md`](crdtcheck/README.md) for the test file index and
 [`support/README.md`](support/README.md) for fixtures.

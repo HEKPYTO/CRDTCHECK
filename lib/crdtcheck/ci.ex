@@ -47,7 +47,7 @@ defmodule Crdtcheck.CI do
     }
   end
 
-  @doc "Write the report as byte-stable JSON."
+  @doc "Write a sorted-key JSON report. Timing fields vary between runs."
   def write_json(report, path) do
     ensure_dir(path)
     File.write!(path, Report.encode(report) <> "\n")
@@ -103,7 +103,7 @@ defmodule Crdtcheck.CI do
             }
 
           {:error, failure} ->
-            failure_result(target_mod, property, failure_message(failure), started)
+            failure_result(target_mod, property, failure, started)
         end
       else
         module = fetch!(target, :module)
@@ -126,7 +126,7 @@ defmodule Crdtcheck.CI do
             }
 
           {:error, failure} ->
-            failure_result(module, property, failure_message(failure), started)
+            failure_result(module, property, failure, started)
         end
       end
     rescue
@@ -138,7 +138,20 @@ defmodule Crdtcheck.CI do
     end
   end
 
-  defp failure_result(module, property, message, started) do
+  defp failure_result(module, property, failure, started) when is_map(failure) do
+    %{
+      module: module,
+      property: property,
+      status: :fail,
+      message: failure_message(failure),
+      seed: Map.get(failure, :seed),
+      shrunk_failure: normalize_failure(Map.get(failure, :shrunk_failure)),
+      target: Map.get(failure, :target),
+      duration_ms: elapsed(started)
+    }
+  end
+
+  defp failure_result(module, property, message, started) when is_binary(message) do
     %{
       module: module,
       property: property,
@@ -147,6 +160,9 @@ defmodule Crdtcheck.CI do
       duration_ms: elapsed(started)
     }
   end
+
+  defp normalize_failure({trace, schedule}), do: %{trace: trace, schedule: schedule}
+  defp normalize_failure(other), do: other
 
   defp failure_message(%{message: message}), do: message
 
@@ -205,13 +221,45 @@ defmodule Crdtcheck.CI do
   defp classname(target), do: target[:module] |> inspect() |> xml_escape()
   defp testname(target), do: "#{inspect(target[:property] || :spec)}" |> xml_escape()
 
+  @xml_limit 65_536
+
   defp xml_escape(value) do
     value
     |> to_string()
+    |> truncate_xml()
+    |> sanitize_utf8()
+    |> String.replace(~r/[\x00-\x08\x0B\x0C\x0E-\x1F]/, "")
+    |> String.replace(<<0xEF, 0xBF, 0xBE>>, "")
+    |> String.replace(<<0xEF, 0xBF, 0xBF>>, "")
     |> String.replace("&", "&amp;")
     |> String.replace("<", "&lt;")
     |> String.replace(">", "&gt;")
     |> String.replace("\"", "&quot;")
     |> String.replace("'", "&apos;")
   end
+
+  defp truncate_xml(binary) when byte_size(binary) > @xml_limit,
+    do: binary_part(binary, 0, @xml_limit)
+
+  defp truncate_xml(binary), do: binary
+
+  defp sanitize_utf8(binary), do: sanitize_utf8(binary, [])
+
+  defp sanitize_utf8(<<>>, acc), do: IO.iodata_to_binary(Enum.reverse(acc))
+
+  defp sanitize_utf8(binary, acc) do
+    case :unicode.characters_to_binary(binary, :utf8, :utf8) do
+      valid when is_binary(valid) ->
+        IO.iodata_to_binary(Enum.reverse([valid | acc]))
+
+      {:error, converted, rest} ->
+        sanitize_utf8(drop_invalid(rest), [<<"\uFFFD">>, converted | acc])
+
+      {:incomplete, converted, rest} ->
+        sanitize_utf8(drop_invalid(rest), [<<"\uFFFD">>, converted | acc])
+    end
+  end
+
+  defp drop_invalid(<<_byte, rest::binary>>), do: rest
+  defp drop_invalid(<<>>), do: <<>>
 end

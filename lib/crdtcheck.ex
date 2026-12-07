@@ -69,7 +69,11 @@ defmodule Crdtcheck do
 
   @doc """
   Replay an artifact from its `:module`, `:trace`, `:schedule`, and
-  `:property` alone. See `Crdtcheck.Report.replay/1`.
+  `:property` alone. Target failures dispatch to
+  `Crdtcheck.TargetRunner.replay/1`.
   """
+  def replay(%{target: target} = artifact) when is_atom(target),
+    do: Crdtcheck.TargetRunner.replay(artifact)
+
   def replay(artifact), do: Crdtcheck.Report.replay(artifact)
 end

@@ -12,27 +12,36 @@ on:
         required: false
         default: "10"
 
+permissions:
+  contents: read
+
 jobs:
   bench:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: erlef/setup-beam@v1
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
         with:
           otp-version: "28"
           elixir-version: "1.20"
-      - uses: actions/cache@v5
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
         with:
           path: deps
           key: ${{ runner.os }}-mix-${{ hashFiles('mix.lock') }}
-      - run: mix deps.get
+      - run: mix deps.get --check-locked
         env:
           HEX_MIRROR: https://repo.hex.pm
       - name: Scale
-        run: MIX_ENV=test mix run bench/scale.exs --target DeltaCrdt.AWLWWMap --ops "${{ inputs.ops }}" --replicas 3 --mode pure > bench-scale.json
+        env:
+          OPS: ${{ inputs.ops }}
+        run: MIX_ENV=test mix run bench/scale.exs --target DeltaCrdt.AWLWWMap --ops "$OPS" --replicas 3 --mode pure > bench-scale.json
       - name: Soak
-        run: MIX_ENV=test mix run bench/soak.exs --target DeltaCrdt.AWLWWMap --ops 1000 --replicas 3 --seconds "${{ inputs.seconds }}" > bench-soak.json
-      - uses: actions/upload-artifact@v4
+        env:
+          SOAK_SECONDS: ${{ inputs.seconds }}
+        run: MIX_ENV=test mix run bench/soak.exs --target DeltaCrdt.AWLWWMap --ops 1000 --replicas 3 --seconds "$SOAK_SECONDS" > bench-soak.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: bench-results
           path: |

@@ -6,13 +6,13 @@
 **Status:** narrow v0.1.0 release candidate, not published to Hex.
 
 **Production status:** not industrial-grade yet. The current evidence is
-budgeted testing on one maintained real target, `DeltaCrdt.AWLWWMap`, plus
-reference fixtures. The maintained target now runs through
-`Crdtcheck.Target` in the CI gate. A distributed peer mode exists, but
-randomized fault generation, multi-hour soak evidence, a second distinct
-maintained target, external adoption, and an independent security review are
-still open. Do not use this as a CRDT certification or heavy-load guarantee.
-The industrial hardening track is in progress.
+budgeted testing on two real targets: maintained `DeltaCrdt.AWLWWMap` and a
+legacy `riak_dt` ORSet, plus reference fixtures. The maintained target and the
+legacy target both run through `Crdtcheck.Target` in the CI gate. A distributed
+peer mode exists, but randomized fault generation, multi-hour soak evidence, a
+second distinct maintained target, external adoption, and an independent
+security review are still open. Do not use this as a CRDT certification or
+heavy-load guarantee. The industrial hardening track is in progress.
 
 CRDTCHECK is a Hex test library for Elixir CRDTs. It generates seeded
 multi-replica operation traces, applies partition and heal schedules, runs a
@@ -44,6 +44,8 @@ within the stated seeds and budgets, never a proof that a CRDT is correct.
 - `Crdtcheck.Target` and `Crdtcheck.TargetRunner`: a state-based target
   adapter API with a target-owned generator and independent oracle.
 - `Crdtcheck.Target.Duck`: one-line adapter for a map-shaped maintained CRDT.
+- Real target adapters: maintained `DeltaCrdt.AWLWWMap` and legacy
+  `riak_dt` ORSet.
 - Scale and duration scripts for throughput, memory, and soak probes.
 - Reference fixtures for GCounter, PNCounter, ORSet, and LWWRegister, plus
   eight normative mutant classes and the M1, M2, M4, and M5 spike classes.
@@ -123,16 +125,20 @@ The ExUnit suite uses fixed seeds and recorded budgets.
 | Kit AWLWWMap fixture | spec oracle agreement at three fixed seed sets with compress-aware traces |
 | `DeltaCrdt.AWLWWMap` 0.6.5 | spec oracle agreement at two fixed seed sets with compress disabled |
 | `DeltaCrdt` via `Crdtcheck.Target` | 50-run spec pass in the CI gate with the duck adapter |
+| `riak_dt` ORSet via `Crdtcheck.Target` | 50-run spec pass in the CI gate; vendored legacy/EOL source |
 | M1, M2, M4 classes | hand traces distinguish each mutant from its reference behavior |
 | M5 class | generated compress-aware runs catch MutantCompress |
 | Eight normative mutants | hand traces distinguish each mutant from its reference model |
 
 - Manual 100-run spec checks on the real library pass at seeds `{1, 2, 3}`
   and `{10, 20, 30}` with compress disabled.
-- `mix test`: 94 tests.
-- `mix test --cover`: 93.89 percent total; test support excluded.
-- `MIX_ENV=test mix crdtcheck`: pass on the pinned real target.
-- The real library integration is pinned to `delta_crdt` 0.6.5.
+- `mix test`: 98 tests.
+- `mix test --cover`: 90.36 percent total; test support excluded.
+- `MIX_ENV=test mix crdtcheck`: pass on three CI paths: legacy module,
+  maintained `DeltaCrdt` target, and legacy `riak_dt` target.
+- The real library integrations use `delta_crdt` 0.6.5 and a test-only
+  vendored `riak_dt` source from commit
+  `c2a3e1b8e3bc6f586f181558396683137ebe8c87`.
 - Results are evidence within the recorded seeds and budgets, never proof.
 
 ## Scale evidence
@@ -176,8 +182,10 @@ start distributed nodes or open sockets.
 
 The pure harness is test code. It opens no sockets, starts no worker processes,
 and stores no secrets. The opt-in live mode starts local GenServer replicas and
-does not open sockets or distributed nodes. The package declares StreamData as
-a dependency with `runtime: false`; `delta_crdt` stays test-only. Report
+does not open sockets or distributed nodes. Distributed mode uses a per-VM
+random cookie, preserves an existing VM cookie, and stops peers and
+distribution it started. The package declares StreamData as a dependency with
+`runtime: false`; `delta_crdt` and `riak_dt` stay test-only. Report
 vulnerabilities through GitHub security advisories on the repository.
 Dependabot keeps dependencies current. The release checklist runs
 `mix hex.audit` after Hex authentication.
@@ -188,7 +196,9 @@ file backend is not needed. Revisit if artifact storage must move to PropCheck.
 
 Dependency audit on 2026-12-07: `mix hex.audit` reports no retired or security
 advisory packages. Runtime dependencies: StreamData only, `runtime: false`.
-Test dependencies: `delta_crdt` only. Dev dependency: `ex_doc` only.
+Test dependencies: `delta_crdt` (Hex) and a test-only vendored `riak_dt`
+source under `test/support/riak_dt` (Apache-2.0, rebar plugin removed). Dev
+dependency: `ex_doc` only. `mix hex.audit` does not audit path dependencies.
 
 ## Maintenance
 

@@ -17,6 +17,7 @@ Seam and integration tests.
 | `live_test.exs` | GenServer replicas, rounds, mutant detection, real target. |
 | `distributed_test.exs` | Peer nodes, partitions, drop, duplicate, reorder, restart. |
 | `target_test.exs` | Target behaviour, generic rounds runner, pass and fail. |
+| `riak_or_set_target_test.exs` | Legacy `riak_dt` ORSet target against the independent oracle. |
 | `task_test.exs` | `mix crdtcheck` pass, fail, config, and option paths. |
 | `ex_unit_layer_test.exs` | `use Crdtcheck` generated test. |
 
