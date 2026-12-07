@@ -16,7 +16,8 @@ defmodule Crdtcheck.Live.Distributed do
 
   The full distribution lifecycle runs inside one serialized GenServer call.
   Peer node names use a stable per-VM suffix, not trace values or a per-run
-  counter.
+  counter. The coordinator name uses a fresh suffix per start so an immediate
+  restart after `:net_kernel.stop/0` does not race EPMD name cleanup.
 
   An optional fault map supports `:sync` entries by heal round (drop,
   duplicate, reorder) and `:restart` entries after a heal round. Faults are
@@ -126,7 +127,7 @@ defmodule Crdtcheck.Live.Distributed do
       {Node.get_cookie(), false}
     else
       cookie = vm_cookie()
-      name = :"crdtcheck_main_#{vm_suffix()}@127.0.0.1"
+      name = coordinator_name()
 
       case Node.start(name, :longnames) do
         {:ok, _pid} ->
@@ -137,6 +138,10 @@ defmodule Crdtcheck.Live.Distributed do
           raise "failed to start local distribution: #{inspect(other)}"
       end
     end
+  end
+
+  defp coordinator_name do
+    :"crdtcheck_main_#{vm_suffix()}_#{System.unique_integer([:positive])}@127.0.0.1"
   end
 
   defp vm_suffix do
