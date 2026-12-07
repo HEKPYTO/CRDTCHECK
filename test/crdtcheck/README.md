@@ -16,6 +16,7 @@ Seam and integration tests.
 | `ci_test.exs` | Headless target runner, JSON, JUnit, pass and fail paths. |
 | `live_test.exs` | GenServer replicas, rounds, mutant detection, real target. |
 | `distributed_test.exs` | Peer nodes, partitions, drop, duplicate, reorder, restart. |
+| `target_test.exs` | Target behaviour, generic rounds runner, pass and fail. |
 | `task_test.exs` | `mix crdtcheck` pass, fail, config, and option paths. |
 | `ex_unit_layer_test.exs` | `use Crdtcheck` generated test. |
 

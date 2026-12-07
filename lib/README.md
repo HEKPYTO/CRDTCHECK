@@ -16,6 +16,8 @@ Shipped CRDTCHECK code. Everything here is included in the Hex package.
 | `Crdtcheck.CI` | Headless target runner with JSON and JUnit output. |
 | `Crdtcheck.Live` | Opt-in GenServer replica cluster using the same rounds protocol. |
 | `Crdtcheck.Live.Distributed` | Peer-node cluster with drop, duplicate, reorder, and restart faults. |
+| `Crdtcheck.Target` | Behaviour for a state-based target with its own generator and oracle. |
+| `Crdtcheck.TargetRunner` | Generic seeded rounds runner for target modules. |
 | `Mix.Tasks.Crdtcheck` | `mix crdtcheck` CI entry point. |
 | `Crdtcheck.Models.*` | Reference fixtures, not production CRDTs. |
 

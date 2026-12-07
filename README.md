@@ -40,6 +40,8 @@ within the stated seeds and budgets, never a proof that a CRDT is correct.
   replay from the artifact alone.
 - Headless CI gate: `mix crdtcheck` runs configured targets, writes JSON or
   JUnit, and fails the build on a property failure.
+- `Crdtcheck.Target` and `Crdtcheck.TargetRunner`: a state-based target
+  adapter API with a target-owned generator and independent oracle.
 - Scale and duration scripts for throughput, memory, and soak probes.
 - Reference fixtures for GCounter, PNCounter, ORSet, and LWWRegister, plus
   eight normative mutant classes and the M1, M2, M4, and M5 spike classes.
@@ -106,8 +108,8 @@ The ExUnit suite uses fixed seeds and recorded budgets.
 
 - Manual 100-run spec checks on the real library pass at seeds `{1, 2, 3}`
   and `{10, 20, 30}` with compress disabled.
-- `mix test`: 88 tests.
-- `mix test --cover`: 94.51 percent total; test support excluded.
+- `mix test`: 93 tests.
+- `mix test --cover`: 94.25 percent total; test support excluded.
 - `MIX_ENV=test mix crdtcheck`: pass on the pinned real target.
 - The real library integration is pinned to `delta_crdt` 0.6.5.
 - Results are evidence within the recorded seeds and budgets, never proof.

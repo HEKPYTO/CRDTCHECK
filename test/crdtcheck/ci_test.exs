@@ -2,7 +2,7 @@ defmodule Crdtcheck.CITest do
   use ExUnit.Case, async: true
 
   alias Crdtcheck.CI
-  alias Crdtcheck.TestSupport.{AwlwwFixture, MutantJoin}
+  alias Crdtcheck.TestSupport.{AwlwwFixture, BadMapTarget, MapTarget, MutantJoin}
 
   @pass_target %{
     module: AwlwwFixture,
@@ -27,6 +27,23 @@ defmodule Crdtcheck.CITest do
 
     assert report.status == :fail
     assert report.failures == 1
+    assert [%{status: :fail, message: message}] = report.targets
+    assert message =~ "property :spec failed"
+  end
+
+  test "passes a target module" do
+    target = %{target: MapTarget, property: :spec, initial_seed: {1, 2, 3}, max_runs: 5}
+    report = CI.run(%{targets: [target]})
+
+    assert report.status == :pass
+    assert [%{module: MapTarget, status: :pass}] = report.targets
+  end
+
+  test "fails a target module with a wrong oracle" do
+    target = %{target: BadMapTarget, property: :spec, initial_seed: {1, 2, 3}, max_runs: 5}
+    report = CI.run(%{targets: [target]})
+
+    assert report.status == :fail
     assert [%{status: :fail, message: message}] = report.targets
     assert message =~ "property :spec failed"
   end

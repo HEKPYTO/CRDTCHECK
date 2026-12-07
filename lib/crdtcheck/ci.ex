@@ -74,32 +74,54 @@ defmodule Crdtcheck.CI do
 
   defp run_target(target) do
     started = System.monotonic_time(:millisecond)
-    module = target_module(target)
+    target = if is_list(target), do: Map.new(target), else: target
+    target_mod = get(target, :target, nil)
+    module = target_mod || target_module(target)
     property = target_property(target)
 
     try do
-      target = if is_list(target), do: Map.new(target), else: target
-      module = fetch!(target, :module)
+      initial_seed = fetch!(target, :initial_seed)
+      max_runs = get(target, :max_runs, @defaults.max_runs)
 
-      opts = [
-        initial_seed: fetch!(target, :initial_seed),
-        max_runs: get(target, :max_runs, @defaults.max_runs),
-        compress_aware: get(target, :compress_aware, @defaults.compress_aware),
-        include_compress: get(target, :include_compress, @defaults.include_compress)
-      ]
+      if target_mod do
+        opts = [initial_seed: initial_seed, max_runs: max_runs, property: property]
 
-      case Properties.check_all(module, property, opts) do
-        {:ok, summary} ->
-          %{
-            module: module,
-            property: property,
-            status: :pass,
-            summary: summary,
-            duration_ms: elapsed(started)
-          }
+        case target_mod.check_all(opts) do
+          {:ok, summary} ->
+            %{
+              module: target_mod,
+              property: property,
+              status: :pass,
+              summary: summary,
+              duration_ms: elapsed(started)
+            }
 
-        {:error, failure} ->
-          failure_result(module, property, failure_message(failure), started)
+          {:error, failure} ->
+            failure_result(target_mod, property, failure_message(failure), started)
+        end
+      else
+        module = fetch!(target, :module)
+
+        opts = [
+          initial_seed: initial_seed,
+          max_runs: max_runs,
+          compress_aware: get(target, :compress_aware, @defaults.compress_aware),
+          include_compress: get(target, :include_compress, @defaults.include_compress)
+        ]
+
+        case Properties.check_all(module, property, opts) do
+          {:ok, summary} ->
+            %{
+              module: module,
+              property: property,
+              status: :pass,
+              summary: summary,
+              duration_ms: elapsed(started)
+            }
+
+          {:error, failure} ->
+            failure_result(module, property, failure_message(failure), started)
+        end
       end
     rescue
       error ->
@@ -120,6 +142,8 @@ defmodule Crdtcheck.CI do
     }
   end
 
+  defp failure_message(%{message: message}), do: message
+
   defp failure_message(%{shrunk_failure: shrunk, seed: seed}) do
     try do
       Report.failure(shrunk, seed).message
@@ -130,15 +154,12 @@ defmodule Crdtcheck.CI do
 
   defp target_module(target) when is_map(target), do: Map.get(target, :module)
   defp target_module(target) when is_list(target), do: Keyword.get(target, :module)
-  defp target_module(_target), do: nil
 
   defp target_property(target) when is_map(target),
     do: Map.get(target, :property, @defaults.property)
 
   defp target_property(target) when is_list(target),
     do: Keyword.get(target, :property, @defaults.property)
-
-  defp target_property(_target), do: @defaults.property
 
   defp config_get(config, key, default) when is_map(config), do: Map.get(config, key, default)
 

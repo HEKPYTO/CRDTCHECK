@@ -80,6 +80,15 @@ fixed drop, duplicate, reorder, and restart faults in the heal rounds. The pure
 harness remains the default and the source of replayable artifacts. Peers use
 Erlang distribution on localhost and are stopped after the run.
 
+## Target modules
+
+`Crdtcheck.Target` lets a target own its operation shape, state join, trace
+generator, and independent oracle. `Crdtcheck.TargetRunner` runs the same
+partition and heal rounds over those callbacks and supports spec, convergence,
+heal-equivalence, and idempotence. `:no_resurrection` is target-specific and
+returns `:skip`. `Crdtcheck.CI` accepts a `:target` module in addition to the
+legacy duck `:module`.
+
 ## Determinism
 
 - Explicit three-integer `:initial_seed` for every kit-internal run.
