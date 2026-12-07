@@ -110,7 +110,7 @@ defmodule Crdtcheck.GenTest do
     valid? = fn faults ->
       round = Map.fetch!(faults.sync, 1)
       restarted = if faults.restart, do: faults.restart.replicas, else: []
-      survivors = [1, 2] -- (round.drop -- restarted)
+      survivors = ([1, 2] -- round.drop) -- restarted
 
       if restarted == [] or survivors != [] do
         {:ok, faults}
