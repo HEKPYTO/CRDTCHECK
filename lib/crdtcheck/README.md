@@ -83,11 +83,21 @@ Erlang distribution on localhost and are stopped after the run.
 ## Target modules
 
 `Crdtcheck.Target` lets a target own its operation shape, state join, trace
-generator, and independent oracle. `Crdtcheck.TargetRunner` runs the same
-partition and heal rounds over those callbacks and supports spec, convergence,
-heal-equivalence, and idempotence. `:no_resurrection` is target-specific and
-returns `:skip`. `Crdtcheck.CI` accepts a `:target` module in addition to the
-legacy duck `:module`.
+generator, and independent oracle. A map-shaped duck CRDT plugs in with one
+line:
+
+```elixir
+defmodule MyApp.CrdtcheckTarget do
+  use Crdtcheck.Target.Duck, module: MyApp.CRDT
+end
+```
+
+The duck module must export `new/0`, `add/3`, `remove/2`, `join/3`, and
+`read/1`. `Crdtcheck.TargetRunner` runs the same partition and heal rounds over
+those callbacks and supports spec, convergence, heal-equivalence, and
+idempotence. `:no_resurrection` is target-specific and returns `:skip`.
+`Crdtcheck.CI` accepts a `:target` module in addition to the legacy duck
+`:module`.
 
 ## Determinism
 

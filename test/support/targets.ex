@@ -1,3 +1,8 @@
+defmodule Crdtcheck.TestSupport.DeltaTarget do
+  @moduledoc "Test-only target adapter for the maintained DeltaCrdt AWLWWMap."
+  use Crdtcheck.Target.Duck, module: DeltaCrdt.AWLWWMap
+end
+
 defmodule Crdtcheck.TestSupport.MapTarget do
   @moduledoc "Test-only target adapter over the AWLWWMap fixture."
   @behaviour Crdtcheck.Target

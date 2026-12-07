@@ -42,6 +42,7 @@ within the stated seeds and budgets, never a proof that a CRDT is correct.
   JUnit, and fails the build on a property failure.
 - `Crdtcheck.Target` and `Crdtcheck.TargetRunner`: a state-based target
   adapter API with a target-owned generator and independent oracle.
+- `Crdtcheck.Target.Duck`: one-line adapter for a map-shaped maintained CRDT.
 - Scale and duration scripts for throughput, memory, and soak probes.
 - Reference fixtures for GCounter, PNCounter, ORSet, and LWWRegister, plus
   eight normative mutant classes and the M1, M2, M4, and M5 spike classes.
@@ -94,6 +95,24 @@ check_crdt DeltaCrdt.AWLWWMap,
 The current `delta_crdt` 0.6.5 `compress_dots/1` raises when called on an
 already-compressed state. The kit fixture still covers compress-aware traces.
 
+## Bring your own target
+
+A map-shaped duck CRDT plugs into `Crdtcheck.TargetRunner` with one line:
+
+```elixir
+defmodule MyApp.CrdtcheckTarget do
+  use Crdtcheck.Target.Duck, module: MyApp.CRDT
+end
+```
+
+The module must export `new/0`, `add/3`, `remove/2`, `join/3`, and `read/1`.
+`compress_dots/1` is optional. The adapter uses the kit trace generator and the
+independent map oracle. Add the target module to `crdtcheck.exs` with
+`target: MyApp.CrdtcheckTarget` to run it in CI.
+
+A custom CRDT shape implements `Crdtcheck.Target` directly and owns its trace
+generator and oracle.
+
 ## Evidence
 
 The ExUnit suite uses fixed seeds and recorded budgets.
@@ -108,8 +127,8 @@ The ExUnit suite uses fixed seeds and recorded budgets.
 
 - Manual 100-run spec checks on the real library pass at seeds `{1, 2, 3}`
   and `{10, 20, 30}` with compress disabled.
-- `mix test`: 93 tests.
-- `mix test --cover`: 94.25 percent total; test support excluded.
+- `mix test`: 94 tests.
+- `mix test --cover`: 93.87 percent total; test support excluded.
 - `MIX_ENV=test mix crdtcheck`: pass on the pinned real target.
 - The real library integration is pinned to `delta_crdt` 0.6.5.
 - Results are evidence within the recorded seeds and budgets, never proof.

@@ -2,7 +2,12 @@ defmodule Crdtcheck.TargetTest do
   use ExUnit.Case, async: true
 
   alias Crdtcheck.TargetRunner
-  alias Crdtcheck.TestSupport.{BadMapTarget, MapTarget}
+  alias Crdtcheck.TestSupport.{BadMapTarget, DeltaTarget, MapTarget}
+
+  test "duck adapter runs the maintained real target" do
+    assert {:ok, %{property: :spec, runs: 5}} =
+             TargetRunner.check_all(DeltaTarget, initial_seed: {1, 2, 3}, max_runs: 5)
+  end
 
   test "target runner passes a valid target" do
     assert {:ok, %{property: :spec, runs: 5}} =

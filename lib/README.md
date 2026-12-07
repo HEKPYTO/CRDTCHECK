@@ -17,6 +17,7 @@ Shipped CRDTCHECK code. Everything here is included in the Hex package.
 | `Crdtcheck.Live` | Opt-in GenServer replica cluster using the same rounds protocol. |
 | `Crdtcheck.Live.Distributed` | Peer-node cluster with drop, duplicate, reorder, and restart faults. |
 | `Crdtcheck.Target` | Behaviour for a state-based target with its own generator and oracle. |
+| `Crdtcheck.Target.Duck` | One-line adapter for a map-shaped duck CRDT. |
 | `Crdtcheck.TargetRunner` | Generic seeded rounds runner for target modules. |
 | `Mix.Tasks.Crdtcheck` | `mix crdtcheck` CI entry point. |
 | `Crdtcheck.Models.*` | Reference fixtures, not production CRDTs. |
