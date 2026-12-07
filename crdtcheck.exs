@@ -1,7 +1,7 @@
 %{
   targets: [
     %{
-      module: DeltaCrdt.AWLWWMap,
+      target: Crdtcheck.TestSupport.DeltaTarget,
       property: :spec,
       initial_seed: {1, 2, 3},
       max_runs: 50,

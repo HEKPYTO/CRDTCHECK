@@ -84,7 +84,13 @@ defmodule Crdtcheck.CI do
       max_runs = get(target, :max_runs, @defaults.max_runs)
 
       if target_mod do
-        opts = [initial_seed: initial_seed, max_runs: max_runs, property: property]
+        opts = [
+          initial_seed: initial_seed,
+          max_runs: max_runs,
+          property: property,
+          compress_aware: get(target, :compress_aware, @defaults.compress_aware),
+          include_compress: get(target, :include_compress, @defaults.include_compress)
+        ]
 
         case target_mod.check_all(opts) do
           {:ok, summary} ->

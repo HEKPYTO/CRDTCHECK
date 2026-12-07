@@ -6,12 +6,13 @@
 **Status:** narrow v0.1.0 release candidate, not published to Hex.
 
 **Production status:** not industrial-grade yet. The current evidence is
-budgeted testing on one real target, `DeltaCrdt.AWLWWMap`, plus reference
-fixtures. A distributed peer mode exists, but randomized fault generation,
-multi-hour soak evidence, a second real target, external adoption, and an
-independent security review are still open. Do not use this as a CRDT
-certification or heavy-load guarantee. The industrial hardening track is in
-progress.
+budgeted testing on one maintained real target, `DeltaCrdt.AWLWWMap`, plus
+reference fixtures. The maintained target now runs through
+`Crdtcheck.Target` in the CI gate. A distributed peer mode exists, but
+randomized fault generation, multi-hour soak evidence, a second distinct
+maintained target, external adoption, and an independent security review are
+still open. Do not use this as a CRDT certification or heavy-load guarantee.
+The industrial hardening track is in progress.
 
 CRDTCHECK is a Hex test library for Elixir CRDTs. It generates seeded
 multi-replica operation traces, applies partition and heal schedules, runs a
@@ -121,6 +122,7 @@ The ExUnit suite uses fixed seeds and recorded budgets.
 |---|---|
 | Kit AWLWWMap fixture | spec oracle agreement at three fixed seed sets with compress-aware traces |
 | `DeltaCrdt.AWLWWMap` 0.6.5 | spec oracle agreement at two fixed seed sets with compress disabled |
+| `DeltaCrdt` via `Crdtcheck.Target` | 50-run spec pass in the CI gate with the duck adapter |
 | M1, M2, M4 classes | hand traces distinguish each mutant from its reference behavior |
 | M5 class | generated compress-aware runs catch MutantCompress |
 | Eight normative mutants | hand traces distinguish each mutant from its reference model |
@@ -128,7 +130,7 @@ The ExUnit suite uses fixed seeds and recorded budgets.
 - Manual 100-run spec checks on the real library pass at seeds `{1, 2, 3}`
   and `{10, 20, 30}` with compress disabled.
 - `mix test`: 94 tests.
-- `mix test --cover`: 93.87 percent total; test support excluded.
+- `mix test --cover`: 93.89 percent total; test support excluded.
 - `MIX_ENV=test mix crdtcheck`: pass on the pinned real target.
 - The real library integration is pinned to `delta_crdt` 0.6.5.
 - Results are evidence within the recorded seeds and budgets, never proof.
@@ -178,6 +180,14 @@ a dependency with `runtime: false`; `delta_crdt` stays test-only. Report
 vulnerabilities through GitHub security advisories on the repository.
 Dependabot keeps dependencies current. The release checklist runs
 `mix hex.audit` after Hex authentication.
+
+Property engine: StreamData. PropCheck is not a dependency because StreamData
+already provides shrinking and seed replay for this harness; a counterexample
+file backend is not needed. Revisit if artifact storage must move to PropCheck.
+
+Dependency audit on 2026-12-07: `mix hex.audit` reports no retired or security
+advisory packages. Runtime dependencies: StreamData only, `runtime: false`.
+Test dependencies: `delta_crdt` only. Dev dependency: `ex_doc` only.
 
 ## Maintenance
 
