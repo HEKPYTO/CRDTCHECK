@@ -15,7 +15,10 @@ defmodule Crdtcheck.MixProject do
       package: package(),
       docs: docs(),
       elixirc_paths: elixirc_paths(Mix.env()),
-      test_coverage: [ignore_modules: [~r/^Crdtcheck\.TestSupport\./]],
+      test_coverage: [
+        ignore_modules: [~r/^Crdtcheck\.TestSupport\./],
+        summary: [threshold: 90]
+      ],
       deps: deps()
     ]
   end

@@ -24,6 +24,7 @@ jobs:
       - run: MIX_ENV=test mix compile --warnings-as-errors
       - run: mix test
       - run: mix test --cover
+      - run: mix hex.audit
       - run: MIX_ENV=test mix crdtcheck --config crdtcheck.exs --format junit --output crdtcheck-junit.xml
       - uses: actions/upload-artifact@v4
         if: always()

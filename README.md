@@ -161,6 +161,7 @@ mix test --cover
 MIX_ENV=test mix crdtcheck --config crdtcheck.exs --format junit --output crdtcheck-junit.xml
 MIX_ENV=test mix run bench/scale.exs --target DeltaCrdt.AWLWWMap --ops 50000 --replicas 3
 MIX_ENV=test mix run bench/soak.exs --target DeltaCrdt.AWLWWMap --ops 1000 --seconds 10
+mix hex.audit
 mix hex.build
 mix docs
 ```
@@ -192,11 +193,11 @@ Test dependencies: `delta_crdt` only. Dev dependency: `ex_doc` only.
 ## Maintenance
 
 CI runs formatting, compile warnings as errors, tests, coverage, the
-`mix crdtcheck` gate, package build, docs, and the markdown policy on every
-push and pull request. Dependabot checks Mix dependencies weekly and GitHub
-Actions monthly. Release notes are prepared locally for each tag. The release
-checklist runs `mix hex.audit` after Hex authentication. No tests run in
-pre-commit.
+`mix crdtcheck` gate, `mix hex.audit`, package build, docs, and the markdown
+policy on every push and pull request. Dependabot checks Mix dependencies weekly
+and GitHub Actions monthly. Release notes are prepared locally for each tag.
+The release checklist runs `mix hex.audit` after Hex authentication. No tests
+run in pre-commit.
 
 ## Support
 
