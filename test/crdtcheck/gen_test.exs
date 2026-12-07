@@ -105,4 +105,25 @@ defmodule Crdtcheck.GenTest do
                valid?
              )
   end
+
+  test "fault maps leave a state survivor when they restart replicas" do
+    valid? = fn faults ->
+      round = Map.fetch!(faults.sync, 1)
+      restarted = if faults.restart, do: faults.restart.replicas, else: []
+      survivors = [1, 2] -- (round.drop -- restarted)
+
+      if restarted == [] or survivors != [] do
+        {:ok, faults}
+      else
+        {:error, faults}
+      end
+    end
+
+    assert {:ok, _metadata} =
+             StreamData.check_all(
+               Gen.fault_generator([1, 2]),
+               [initial_seed: {3, 4, 5}, max_runs: 50],
+               valid?
+             )
+  end
 end

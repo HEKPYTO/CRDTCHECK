@@ -17,6 +17,8 @@ commutativity on generated states.
 - Traces `%{replicas: [id], ops: [op]}` where ops are `{:add, replica, key,
   value}`, `{:remove, replica, key}`, or `{:compress, replica}`.
 - Schedules `%{partition_groups: :full | [[id]], heal_after_rounds: n}`.
+- Fault maps for distributed mode with seeded round-1 `drop`, `duplicate`,
+  `reorder`, and optional `restart` entries.
 - A compress-aware trace variant that always inserts at least one compress op.
 
 All randomness comes from the StreamData seed. The default trace has one to

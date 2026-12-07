@@ -80,6 +80,76 @@ defmodule Crdtcheck.Gen do
     StreamData.frequency(if include_compress, do: [add, remove, compress], else: [add, remove])
   end
 
+  @doc """
+  Generator of round-1 distributed fault maps over the given replicas.
+
+  Faults are `drop`, `duplicate`, and `reorder` for the first heal round, plus
+  an optional restart after that round. Round 2 is left fault-free so the
+  replicas can heal. Use with an explicit `:initial_seed` for replay.
+  """
+  def fault_generator(replicas) do
+    replicas = Enum.uniq(replicas)
+    count = length(replicas)
+
+    flags = fn ->
+      StreamData.list_of(StreamData.member_of([true, false]),
+        min_length: count,
+        max_length: count
+      )
+    end
+
+    StreamData.bind(flags.(), fn drop_flags ->
+      StreamData.bind(flags.(), fn duplicate_flags ->
+        StreamData.bind(StreamData.member_of([true, false]), fn reorder ->
+          StreamData.bind(flags.(), fn restart_flags ->
+            StreamData.map(StreamData.member_of([true, false]), fn restart? ->
+              drop = pick(drop_flags, replicas)
+
+              restart_ids =
+                case replicas -- drop do
+                  [] ->
+                    []
+
+                  [survivor | _] ->
+                    if restart? do
+                      restart_flags
+                      |> pick(replicas)
+                      |> Enum.reject(&(&1 == survivor))
+                    else
+                      []
+                    end
+                end
+
+              %{
+                sync: %{
+                  1 => %{
+                    drop: drop,
+                    duplicate: pick(duplicate_flags, replicas),
+                    reorder: reorder
+                  }
+                },
+                restart:
+                  if(restart_ids == [],
+                    do: nil,
+                    else: %{round: 1, replicas: restart_ids}
+                  )
+              }
+            end)
+          end)
+        end)
+      end)
+    end)
+  end
+
+  defp pick(flags, replicas) do
+    replicas
+    |> Enum.zip(flags)
+    |> Enum.flat_map(fn
+      {replica, true} -> [replica]
+      _ -> []
+    end)
+  end
+
   @doc "Generator of schedules over the given replicas (full sync or one partition split)."
   def schedule_generator(replicas) do
     StreamData.bind(StreamData.integer(0..2), fn heal_after ->

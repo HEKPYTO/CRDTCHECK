@@ -43,4 +43,25 @@ defmodule Crdtcheck.DistributedTest do
     assert {:ok, info} = Distributed.run(DeltaCrdt.AWLWWMap, trace, full, faults)
     assert info.oracle_diff == %{}
   end
+
+  @tag :distributed
+  test "randomized fault schedules converge on distributed peers" do
+    trace = %{replicas: [1, 2], ops: [{:add, 1, :a, 1}, {:add, 2, :b, 2}]}
+    schedule = %{partition_groups: :full, heal_after_rounds: 0}
+
+    assert {:ok, _metadata} =
+             StreamData.check_all(
+               Crdtcheck.Gen.fault_generator(trace.replicas),
+               [initial_seed: {3, 4, 5}, max_runs: 2],
+               fn faults ->
+                 case Distributed.run(DeltaCrdt.AWLWWMap, trace, schedule, faults) do
+                   {:ok, %{oracle_diff: diff}} when diff == %{} ->
+                     {:ok, diff}
+
+                   other ->
+                     raise "randomized fault run failed: #{inspect(other)}"
+                 end
+               end
+             )
+  end
 end
