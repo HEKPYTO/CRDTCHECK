@@ -3,7 +3,7 @@
 [![Elixir](https://img.shields.io/badge/elixir-1.20-purple.svg)](https://elixir-lang.org)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-**Status:** narrow v0.1.0 release candidate, not published to Hex.
+**Status:** v0.1.0 GitHub release; Hex publication held.
 
 **Production status:** not industrial-grade yet. The current evidence is
 budgeted testing on two real targets: maintained `DeltaCrdt.AWLWWMap` and a
@@ -231,7 +231,7 @@ initial public line.
 
 ## Changelog
 
-0.1.0 (unreleased): interface validation, generators, rounds harness, spec
+0.1.0 (2026-12-07): interface validation, generators, rounds harness, spec
 oracle, properties and reporter, reference models, normative mutants, and
 ExUnit sugar.
 
