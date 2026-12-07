@@ -16,6 +16,7 @@ See [`crdtcheck/README.md`](crdtcheck/README.md) for the test file index and
 ## Commands
 
 ```sh
+epmd -daemon
 mix test
 mix test --cover
 MIX_ENV=test mix crdtcheck --config crdtcheck.exs --format junit
@@ -23,10 +24,11 @@ mix format --check-formatted
 MIX_ENV=test mix compile --warnings-as-errors
 ```
 
-The harness and kit tests are pure and seeded. The real-library fixture runs
-sequentially because its timestamps come from the runtime clock. Tests use no
-sleeps, processes, timers, distribution, or wall-clock assertions. Test-support
-modules are excluded from the coverage threshold.
+The pure harness and kit tests are seeded. The real-library fixture runs
+sequentially because its timestamps come from the runtime clock. Live and
+distributed tests start local processes, and distributed tests require EPMD;
+run `epmd -daemon` when it is not running. Test-support modules are excluded
+from the coverage threshold.
 
 ## Gates
 

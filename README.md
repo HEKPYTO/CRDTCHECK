@@ -3,24 +3,16 @@
 [![Elixir](https://img.shields.io/badge/elixir-1.20-purple.svg)](https://elixir-lang.org)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
+CRDTCHECK is a test library for Elixir CRDTs. It generates seeded multi-replica
+operation traces, applies partition and heal schedules, runs a pure rounds-based
+sync harness, and checks every replica against an independent spec oracle.
+Failures shrink to a replayable JSON artifact. Passing is evidence within the
+stated seeds and budgets, never a proof that a CRDT is correct.
+
 **Status:** v0.1.0 GitHub release; Hex publication held.
 
-**Production status:** not industrial-grade yet. The current evidence is
-budgeted testing on two real targets: maintained `DeltaCrdt.AWLWWMap` and a
-legacy `riak_dt` ORSet, plus reference fixtures. The maintained target and the
-legacy target both run through `Crdtcheck.Target` in the CI gate. A distributed
-peer mode exists with seeded randomized drop, duplicate, reorder, and restart
-fault schedules. A two-hour soak is recorded. A second distinct maintained
-target, formal external security review, and external adoption are still open.
-A read-only independent security review
-found no remaining direct-entry bypass. Do not use this as a CRDT certification or
-heavy-load guarantee. The industrial hardening track is in progress.
-
-CRDTCHECK is a Hex test library for Elixir CRDTs. It generates seeded
-multi-replica operation traces, applies partition and heal schedules, runs a
-pure rounds-based sync harness, and checks every replica against an independent
-spec oracle. Failures shrink to a replayable JSON artifact. Passing is evidence
-within the stated seeds and budgets, never a proof that a CRDT is correct.
+**Production status:** not industrial-grade yet. See
+[Scope and limits](#scope-and-limits).
 
 ## Features
 
@@ -52,6 +44,19 @@ within the stated seeds and budgets, never a proof that a CRDT is correct.
 - Reference fixtures for GCounter, PNCounter, ORSet, and LWWRegister, plus
   eight normative mutant classes and the M1, M2, M4, and M5 spike classes.
 
+## Scope and limits
+
+- Evidence is budgeted testing on two real targets: maintained
+  `DeltaCrdt.AWLWWMap` and legacy `riak_dt` ORSet, plus reference fixtures.
+- The maintained and legacy targets both run through `Crdtcheck.Target` in the
+  CI gate. Distributed peer mode covers seeded randomized drop, duplicate,
+  reorder, and restart faults.
+- A two-hour soak is recorded. It is a local probe, not a capacity guarantee.
+- Still open: a second distinct maintained target, a formal external security
+  review, and external adoption. A read-only independent security review found
+  no remaining direct-entry bypass.
+- Do not use CRDTCHECK as a CRDT certification or heavy-load guarantee.
+
 ## Prerequisites
 
 - Elixir 1.20 or newer.
@@ -65,10 +70,12 @@ Add CRDTCHECK as a test dependency:
 ```elixir
 def deps do
   [
-    {:crdtcheck, "~> 0.1", only: [:test, :dev]}
+    {:crdtcheck, github: "HEKPYTO/CRDTCHECK", tag: "v0.1.0", only: [:test, :dev]}
   ]
 end
 ```
+
+CRDTCHECK is not on Hex. Use the GitHub tag until Hex publication is approved.
 
 Run `mix deps.get`.
 
@@ -162,6 +169,7 @@ is recorded separately from the soak.
 ## Development
 
 ```sh
+epmd -daemon
 mix deps.get
 mix format --check-formatted
 MIX_ENV=test mix compile --warnings-as-errors
@@ -178,8 +186,9 @@ mix docs
 The pure harness and kit runs are seeded. The real-library fixture runs
 sequentially because `AWLWWMap.add` timestamps come from the runtime clock.
 The pure mode uses no sleeps, processes, timers, distribution, or wall-clock
-assertions. The live mode starts local GenServer replicas only; it does not
-start distributed nodes or open sockets.
+assertions. The live mode starts local GenServer replicas only. The distributed
+mode starts peer nodes and requires EPMD. `epmd -daemon` is idempotent and
+already runs in CI.
 
 ## Security
 
@@ -219,21 +228,22 @@ initial public line.
 
 ## Documentation
 
-- [`lib/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/lib/README.md): shipped modules and contracts.
-- [`lib/crdtcheck/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/lib/crdtcheck/README.md): core seams.
-- [`lib/crdtcheck/models/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/lib/crdtcheck/models/README.md): reference fixtures.
-- [`test/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/test/README.md): test layout and commands.
-- [`test/crdtcheck/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/test/crdtcheck/README.md): test file index.
-- [`test/support/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/test/support/README.md): fixtures and mutants.
-- [`bench/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/bench/README.md): scale and duration probes.
-- HexDocs: generated from these modules and README files and published with
-  the Hex package.
+- [`lib/README.md`](lib/README.md): shipped modules and contracts.
+- [`lib/crdtcheck/README.md`](lib/crdtcheck/README.md): core seams.
+- [`lib/crdtcheck/models/README.md`](lib/crdtcheck/models/README.md): reference fixtures.
+- [`test/README.md`](test/README.md): test layout and commands.
+- [`test/crdtcheck/README.md`](test/crdtcheck/README.md): test file index.
+- [`test/support/README.md`](test/support/README.md): fixtures and mutants.
+- [`bench/README.md`](bench/README.md): scale and duration probes.
+- ExDoc builds locally from these modules and README files. HexDocs
+  publication is held.
 
 ## Changelog
 
 0.1.0 (2026-12-07): interface validation, generators, rounds harness, spec
 oracle, properties and reporter, reference models, normative mutants, and
-ExUnit sugar.
+ExUnit sugar. See the
+[GitHub release](https://github.com/HEKPYTO/CRDTCHECK/releases/tag/v0.1.0).
 
 ## License
 

@@ -36,9 +36,9 @@ A duck-interface module provides `new/0`, `add/4`, `remove/3`,
 The default harness is pure. Sync uses repeated current-full-state exchange
 rounds. It never distributes messages, starts processes, sleeps, or reads the
 wall clock. `Crdtcheck.Live` is opt-in and starts one local GenServer per
-replica with the same synchronous protocol; it does not start distributed
-nodes yet. The oracle is independent code and never calls the module under
-test.
+replica with the same synchronous protocol. `Crdtcheck.Live.Distributed` is
+opt-in and starts peer nodes. The oracle is independent code and never calls
+the module under test.
 
 ## Checks
 
