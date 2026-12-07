@@ -113,6 +113,27 @@ sequentially because `AWLWWMap.add` timestamps come from the runtime clock.
 The tests use no sleeps, processes, timers, distribution, or wall-clock
 assertions.
 
+## Security
+
+The harness is test code. It opens no sockets, starts no worker processes, and
+stores no secrets. The package declares StreamData as a dependency with
+`runtime: false`; `delta_crdt` stays test-only. Report vulnerabilities through
+GitHub security advisories on the repository. Dependabot keeps dependencies
+current. The release checklist runs `mix hex.audit` after Hex authentication.
+
+## Maintenance
+
+CI runs formatting, compile warnings as errors, tests, coverage, package
+build, and the markdown policy on every push and pull request. Dependabot
+checks Mix dependencies weekly and GitHub Actions monthly. Release notes are
+prepared locally for each tag. The release checklist runs `mix hex.audit`
+after Hex authentication. No tests run in pre-commit.
+
+## Support
+
+Elixir 1.20 or newer and Erlang/OTP 28 or newer. The 0.1.x series is the
+initial public line.
+
 ## Documentation
 
 - [`lib/README.md`](lib/README.md): shipped modules and contracts.
