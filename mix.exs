@@ -20,8 +20,9 @@ defmodule Crdtcheck.MixProject do
 
   defp package do
     [
-      licences: ["MIT"],
-      files: ["lib", ".formatter.exs", "mix.exs", "README*", "LICENSE*", "CHANGELOG*"]
+      licenses: ["MIT"],
+      links: %{},
+      files: ["lib", ".formatter.exs", "mix.exs", "README*", "LICENSE*"]
     ]
   end
 

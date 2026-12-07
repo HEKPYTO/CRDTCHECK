@@ -7,6 +7,7 @@ defmodule Crdtcheck.MutantsTest do
     MutantGCounterMaxTotalJoin,
     MutantGCounterSumJoin,
     MutantJoin,
+    MutantJoinTruncation,
     MutantLWWInverted,
     MutantORSetPartialRemove,
     MutantORSetTagReuse,
@@ -97,6 +98,19 @@ defmodule Crdtcheck.MutantsTest do
 
     assert PNCounter.read(build.(PNCounter)) == -1
     assert MutantPNClamp.read(build.(MutantPNClamp)) == 1
+  end
+
+  test "spike M2: join context truncation resurrects a removed key is killed" do
+    alias Crdtcheck.TestSupport.AwlwwFixture
+
+    chain = fn join_module ->
+      added = AwlwwFixture.add(:a, 1, 1, AwlwwFixture.new())
+      removed = AwlwwFixture.remove(:a, 1, added)
+      AwlwwFixture.join(join_module.join(AwlwwFixture.new(), removed, []), added, [])
+    end
+
+    assert AwlwwFixture.read(chain.(AwlwwFixture)) == %{}
+    assert AwlwwFixture.read(chain.(MutantJoinTruncation)) == %{a: 1}
   end
 
   defp oracle_reads(module, trace) do

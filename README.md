@@ -1,9 +1,45 @@
 # CRDTCHECK — multi-replica conformance tester for Elixir CRDTs
 
-A Hex test library that generates multi-replica operation traces over faulty networks (reorder, duplicate, drop, partition) and checks CRDTs against an independent spec oracle — convergence plus expected-state equality, with shrinking replayable counterexamples.
+A Hex test library that generates multi-replica operation traces over faulty
+networks (reorder, duplicate, drop, partition) and checks CRDTs against an
+independent spec oracle: convergence plus expected-state equality, with
+shrinking replayable counterexamples.
 
-**Status:** Phase 0 spike PASS (narrow) recorded 2026-12-07. Phase 1 provides the duck-interface validator, trace/schedule generators, pure rounds harness, and independent spec oracle, with fixture and mutant tests.
+**Status:** Phase 4. Duck-interface validator, trace/schedule generators
+(including compress-aware traces), pure rounds harness, independent spec
+oracle, normative properties, reference models, and the ExUnit layer below.
+Results are evidence within the stated seeds and budgets, never proof that
+a CRDT is correct.
+
+## Quick start
 
 Consumers add it test-scoped: `{:crdtcheck, "~> 0.1", only: [:test, :dev]}`.
+
+```elixir
+defmodule MyCrdtTest do
+  use Crdtcheck
+
+  check_crdt MyCrdt, initial_seed: {1, 2, 3}, max_runs: 50
+end
+```
+
+`check_crdt/2` runs the `:spec` property (oracle reads == real reads at
+quiescence) over generated traces and schedules. On failure the test raises
+with the shrunk artifact (seed, trace, schedule, diff) as its message;
+`Crdtcheck.replay/1` recomputes it from the artifact alone.
+
+## Development
+
+```sh
+mix deps.get
+mix format --check-formatted
+mix test
+```
+
+## Changelog
+
+0.1.0 (unreleased): interface validation, generators, rounds harness,
+spec oracle, properties and reporter, reference models (GCounter,
+PNCounter, ORSet, LWWRegister), normative mutant suite, ExUnit sugar.
 
 Licence: MIT (see `LICENSE`).

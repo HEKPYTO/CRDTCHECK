@@ -197,3 +197,21 @@ defmodule Crdtcheck.TestSupport.MutantCompress do
     %AwlwwFixture{state | entries: entries, dots: dots}
   end
 end
+
+defmodule Crdtcheck.TestSupport.MutantJoinTruncation do
+  @moduledoc "M2 class: join truncates the causal context to the left operand's context."
+  alias Crdtcheck.TestSupport.AwlwwFixture
+
+  defdelegate new, to: AwlwwFixture
+  defdelegate add(key, value, node_id, state), to: AwlwwFixture
+  defdelegate remove(key, node_id, state), to: AwlwwFixture
+  defdelegate compress_dots(state), to: AwlwwFixture
+  defdelegate read(state), to: AwlwwFixture
+  defdelegate read(state, key), to: AwlwwFixture
+  defdelegate node_ids_in_use(state), to: AwlwwFixture
+
+  def join(%AwlwwFixture{} = a, %AwlwwFixture{} = b, keys) do
+    joined = AwlwwFixture.join(a, b, keys)
+    %AwlwwFixture{joined | context: a.context}
+  end
+end
