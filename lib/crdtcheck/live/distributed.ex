@@ -220,6 +220,38 @@ defmodule Crdtcheck.Live.Distributed do
     end
   end
 
+  defp start_peer(index, suffix, cookie, args_dir, acc) do
+    name = :"crdtcheck_peer_#{suffix}_#{index}"
+    args_file = Path.join(args_dir, "args-#{index}")
+
+    try do
+      {:ok, fd} =
+        :file.open(String.to_charlist(args_file), [:write, :exclusive, :binary])
+
+      try do
+        File.chmod!(args_file, 0o600)
+        :ok = :file.write(fd, "-setcookie #{cookie}\n")
+      after
+        :file.close(fd)
+      end
+
+      args = [~c"-args_file", String.to_charlist(args_file)] ++ code_path_args()
+
+      case :peer.start(%{name: name, host: ~c"127.0.0.1", args: args}) do
+        {:ok, peer, node} -> {:ok, peer, node}
+        other -> {:error, other}
+      end
+    rescue
+      error ->
+        stop_peers(acc)
+        reraise(error, __STACKTRACE__)
+    catch
+      kind, reason ->
+        stop_peers(acc)
+        :erlang.raise(kind, reason, __STACKTRACE__)
+    end
+  end
+
   defp start_remote_replicas(module, peers) do
     peers
     |> Enum.map(fn {replica_id, {_peer, node}} ->

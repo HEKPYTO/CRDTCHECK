@@ -70,10 +70,21 @@ defmodule Crdtcheck do
   @doc """
   Replay an artifact from its `:module`, `:trace`, `:schedule`, and
   `:property` alone. Target failures dispatch to
-  `Crdtcheck.TargetRunner.replay/1`.
+  `Crdtcheck.TargetRunner.replay/1`; map-path CI failures use their retained
+  shrunk failure.
   """
-  def replay(%{target: target} = artifact) when is_atom(target),
+  def replay(%{target: target} = artifact) when is_atom(target) and not is_nil(target),
     do: Crdtcheck.TargetRunner.replay(artifact)
+
+  def replay(%{module: module, shrunk_failure: %{trace: trace, schedule: schedule}} = artifact) do
+    Crdtcheck.Report.replay(%{
+      module: module,
+      trace: trace,
+      schedule: schedule,
+      property: Map.get(artifact, :property, :spec),
+      seed: Map.get(artifact, :seed)
+    })
+  end
 
   def replay(artifact), do: Crdtcheck.Report.replay(artifact)
 end

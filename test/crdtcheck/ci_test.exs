@@ -27,8 +27,10 @@ defmodule Crdtcheck.CITest do
 
     assert report.status == :fail
     assert report.failures == 1
-    assert [%{status: :fail, message: message}] = report.targets
-    assert message =~ "property :spec failed"
+    assert [failure] = report.targets
+    assert failure.status == :fail
+    assert failure.message =~ "property :spec failed"
+    assert {:error, _} = Crdtcheck.replay(failure)
   end
 
   test "passes a target module" do
@@ -44,10 +46,52 @@ defmodule Crdtcheck.CITest do
     report = CI.run(%{targets: [target]})
 
     assert report.status == :fail
-    assert [%{status: :fail, message: message}] = report.targets
+
+    assert [%{status: :fail, message: message, shrunk_failure: shrunk, target: target}] =
+             report.targets
+
     assert message =~ "property :spec failed"
     assert %{trace: _, schedule: _} = shrunk
     assert target == BadMapTarget
+
+    path =
+      Path.join(System.tmp_dir!(), "crdtcheck-target-#{System.unique_integer([:positive])}.xml")
+
+    CI.write_junit(report, path)
+    xml = File.read!(path)
+    assert xml =~ "trace"
+    assert xml =~ "schedule"
+    File.rm!(path)
+  end
+
+  test "JUnit strips invalid XML control characters" do
+    path =
+      Path.join(System.tmp_dir!(), "crdtcheck-junit-#{System.unique_integer([:positive])}.xml")
+
+    report = %{
+      targets: [
+        %{
+          module: String,
+          property: :spec,
+          status: :fail,
+          message: <<0, 1, "bad", 0x0B, 0xEF, 0xBF, 0xBE, 0xEF, 0xBF, 0xBF, 0xFF, "tail">>,
+          duration_ms: 0
+        }
+      ],
+      failures: 1,
+      duration_ms: 0
+    }
+
+    CI.write_junit(report, path)
+    xml = File.read!(path)
+    File.rm!(path)
+
+    refute String.contains?(xml, <<0>>)
+    refute String.contains?(xml, <<0x0B>>)
+    refute String.contains?(xml, <<0xEF, 0xBF, 0xBE>>)
+    refute String.contains?(xml, <<0xEF, 0xBF, 0xBF>>)
+    assert String.contains?(xml, "bad")
+    assert String.contains?(xml, "tail")
   end
 
   test "fails when no targets are configured" do

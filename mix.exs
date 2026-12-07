@@ -55,6 +55,7 @@ defmodule Crdtcheck.MixProject do
     [
       {:stream_data, "~> 1.0", runtime: false},
       {:delta_crdt, "~> 0.6.5", only: [:test]},
+      {:riak_dt, path: "test/support/riak_dt", only: [:test]},
       {:ex_doc, "~> 0.40", only: :dev, runtime: false}
     ]
   end

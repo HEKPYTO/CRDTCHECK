@@ -21,6 +21,7 @@ defmodule Crdtcheck.TargetTest do
     assert failure.message =~ "property :spec failed"
     assert %{trace: _, schedule: _} = failure.shrunk_failure
     assert {:error, _} = Crdtcheck.replay(failure)
+    assert {:error, _} = Crdtcheck.replay(failure.shrunk_failure)
   end
 
   test "target runner rejects unsupported no-resurrection" do

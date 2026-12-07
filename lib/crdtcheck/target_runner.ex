@@ -99,6 +99,10 @@ defmodule Crdtcheck.TargetRunner do
   end
 
   @doc "Replay a target failure from its shrunk trace and schedule."
+  def replay(%{target: target, property: property, trace: trace, schedule: schedule}) do
+    run_property(target, property, trace, schedule)
+  end
+
   def replay(%{target: target, property: property, shrunk_failure: failure}) do
     {trace, schedule} = replay_input(failure)
     run_property(target, property, trace, schedule)

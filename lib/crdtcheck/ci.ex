@@ -215,7 +215,13 @@ defmodule Crdtcheck.CI do
   defp junit_case(target) do
     message = target[:message] || "crdtcheck target failed"
 
-    ~s(<testcase classname="#{classname(target)}" name="#{testname(target)}" time="#{seconds(target.duration_ms)}"><failure message="#{xml_escape(message)}">#{xml_escape(message)}</failure></testcase>)
+    detail =
+      case target[:shrunk_failure] do
+        nil -> message
+        shrunk -> message <> "\n" <> Crdtcheck.Report.encode(shrunk)
+      end
+
+    ~s(<testcase classname="#{classname(target)}" name="#{testname(target)}" time="#{seconds(target.duration_ms)}"><failure message="#{xml_escape(message)}">#{xml_escape(detail)}</failure></testcase>)
   end
 
   defp classname(target), do: target[:module] |> inspect() |> xml_escape()

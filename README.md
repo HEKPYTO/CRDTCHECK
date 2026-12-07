@@ -133,7 +133,7 @@ The ExUnit suite uses fixed seeds and recorded budgets.
 - Manual 100-run spec checks on the real library pass at seeds `{1, 2, 3}`
   and `{10, 20, 30}` with compress disabled.
 - `mix test`: 98 tests.
-- `mix test --cover`: 90.36 percent total; test support excluded.
+- `mix test --cover`: 90.43 percent total; test support excluded.
 - `MIX_ENV=test mix crdtcheck`: pass on three CI paths: legacy module,
   maintained `DeltaCrdt` target, and legacy `riak_dt` target.
 - The real library integrations use `delta_crdt` 0.6.5 and a test-only
