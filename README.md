@@ -10,8 +10,9 @@ budgeted testing on two real targets: maintained `DeltaCrdt.AWLWWMap` and a
 legacy `riak_dt` ORSet, plus reference fixtures. The maintained target and the
 legacy target both run through `Crdtcheck.Target` in the CI gate. A distributed
 peer mode exists, but randomized fault generation, multi-hour soak evidence, a
-second distinct maintained target, external adoption, and an independent
-security review are still open. Do not use this as a CRDT certification or
+second distinct maintained target, formal external security review, and
+external adoption are still open. A read-only independent security review
+found no remaining direct-entry bypass. Do not use this as a CRDT certification or
 heavy-load guarantee. The industrial hardening track is in progress.
 
 CRDTCHECK is a Hex test library for Elixir CRDTs. It generates seeded
