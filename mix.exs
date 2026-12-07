@@ -36,13 +36,7 @@ defmodule Crdtcheck.MixProject do
       main: "readme",
       extras: [
         "README.md",
-        "LICENSE",
-        "lib/README.md",
-        "lib/crdtcheck/README.md",
-        "lib/crdtcheck/models/README.md",
-        "test/README.md",
-        "test/crdtcheck/README.md",
-        "test/support/README.md"
+        "LICENSE"
       ],
       source_ref: "v#{@version}"
     ]

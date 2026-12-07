@@ -137,12 +137,12 @@ initial public line.
 
 ## Documentation
 
-- [`lib/README.md`](lib/README.md): shipped modules and contracts.
-- [`lib/crdtcheck/README.md`](lib/crdtcheck/README.md): core seams.
-- [`lib/crdtcheck/models/README.md`](lib/crdtcheck/models/README.md): reference fixtures.
-- [`test/README.md`](test/README.md): test layout and commands.
-- [`test/crdtcheck/README.md`](test/crdtcheck/README.md): test file index.
-- [`test/support/README.md`](test/support/README.md): fixtures and mutants.
+- [`lib/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/lib/README.md): shipped modules and contracts.
+- [`lib/crdtcheck/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/lib/crdtcheck/README.md): core seams.
+- [`lib/crdtcheck/models/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/lib/crdtcheck/models/README.md): reference fixtures.
+- [`test/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/test/README.md): test layout and commands.
+- [`test/crdtcheck/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/test/crdtcheck/README.md): test file index.
+- [`test/support/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/test/support/README.md): fixtures and mutants.
 - HexDocs: generated from these modules and README files and published with
   the Hex package.
 
