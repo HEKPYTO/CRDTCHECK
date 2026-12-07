@@ -15,9 +15,10 @@ defmodule Crdtcheck.Live.Distributed do
   after the run. Peers are always stopped, including on startup failure.
 
   The full distribution lifecycle runs inside one serialized GenServer call.
-  Peer node names use a stable per-VM suffix, not trace values or a per-run
-  counter. The coordinator name uses a fresh suffix per start so an immediate
-  restart after `:net_kernel.stop/0` does not race EPMD name cleanup.
+  Peer node names include a fresh suffix per run so stale peers from a failed
+  run cannot collide. No trace values are used in node names. The coordinator
+  name also uses a fresh suffix per start so an immediate restart after
+  `:net_kernel.stop/0` does not race EPMD name cleanup.
 
   An optional fault map supports `:sync` entries by heal round (drop,
   duplicate, reorder) and `:restart` entries after a heal round. Faults are
@@ -200,7 +201,7 @@ defmodule Crdtcheck.Live.Distributed do
   end
 
   defp start_peers(replicas, cookie, args_dir) do
-    suffix = vm_suffix()
+    suffix = "#{vm_suffix()}_#{System.unique_integer([:positive])}"
 
     result =
       replicas
