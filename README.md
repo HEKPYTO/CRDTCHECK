@@ -106,6 +106,7 @@ MIX_ENV=test mix compile --warnings-as-errors
 mix test
 mix test --cover
 mix hex.build
+mix docs
 ```
 
 The harness and kit runs are pure and seeded. The real-library fixture runs
@@ -142,6 +143,8 @@ initial public line.
 - [`test/README.md`](test/README.md): test layout and commands.
 - [`test/crdtcheck/README.md`](test/crdtcheck/README.md): test file index.
 - [`test/support/README.md`](test/support/README.md): fixtures and mutants.
+- HexDocs: generated from these modules and README files and published with
+  the Hex package.
 
 ## Changelog
 

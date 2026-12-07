@@ -25,6 +25,7 @@ jobs:
       - run: mix test
       - run: mix test --cover
       - run: mix hex.build
+      - run: mix docs
       - name: Reject non-README markdown
         run: |
           unexpected="$(git ls-files '*.md' | while IFS= read -r file; do
