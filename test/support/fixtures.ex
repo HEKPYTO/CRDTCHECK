@@ -215,3 +215,17 @@ defmodule Crdtcheck.TestSupport.MutantJoinTruncation do
     %AwlwwFixture{joined | context: a.context}
   end
 end
+
+defmodule Crdtcheck.TestSupport.SmokeEmptyJoin do
+  @moduledoc "Smoke stub: join always returns the empty map (not idempotent)."
+  def new, do: %{}
+  def read(state), do: state
+  def join(_a, _b, _keys), do: %{}
+end
+
+defmodule Crdtcheck.TestSupport.SmokeLeftJoin do
+  @moduledoc "Smoke stub: join returns its left operand (idempotent, not commutative)."
+  def new, do: %{}
+  def read(state), do: state
+  def join(a, _b, _keys), do: a
+end

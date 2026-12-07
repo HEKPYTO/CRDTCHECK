@@ -28,6 +28,19 @@ quiescence) over generated traces and schedules. On failure the test raises
 with the shrunk artifact (seed, trace, schedule, diff) as its message;
 `Crdtcheck.replay/1` recomputes it from the artifact alone.
 
+## Measured (fixed seeds, recorded budgets)
+
+Seeded `:spec` runs (`max_runs: 100`, seeds `{1, 2, 3}` and `{10, 20, 30}`):
+spike mutants M1 (remove keeps dots), M2 (join context truncation),
+M4 (join drops intersection), and M5 (compress keeps min) are each killed
+within 24 successful runs; the unmutated fixture and the real
+`DeltaCrdt.AWLWWMap` (delta_crdt 0.6.5) survive 50-run budgets at the same
+seeds. The normative-8 mutant suite is killed 8/8 on its recorded traces.
+Shipped `lib/` coverage is 92–100% per module (test-support excluded).
+Known upstream limit: delta_crdt 0.6.5 `compress_dots/1` raises on an
+already-compressed state, so flagship random traces exclude compress ops
+(compress-aware random coverage runs against the kit fixture).
+
 ## Development
 
 ```sh

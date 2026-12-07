@@ -2,7 +2,7 @@ defmodule CrdtcheckTest do
   use ExUnit.Case, async: true
 
   alias Crdtcheck.Report
-  alias Crdtcheck.TestSupport.{AwlwwFixture, MutantJoin}
+  alias Crdtcheck.TestSupport.{AwlwwFixture, MutantJoin, MutantRemove}
 
   @full %{partition_groups: :full, heal_after_rounds: 0}
 
@@ -36,5 +36,19 @@ defmodule CrdtcheckTest do
     assert artifact.oracle_diff != %{}
     assert {:error, recomputed} = Crdtcheck.replay(artifact)
     assert Report.encode(recomputed) == Report.encode(artifact)
+  end
+
+  test "check_crdt failure raises AssertionError carrying the shrunk artifact" do
+    error =
+      assert_raise ExUnit.AssertionError, fn ->
+        Crdtcheck.__run_check__(MutantRemove, initial_seed: {1, 2, 3}, max_runs: 25)
+      end
+
+    assert error.message =~ "property :spec failed"
+    assert error.message =~ "{1, 2, 3}"
+  end
+
+  test "encode covers float values, integer keys, and string keys" do
+    assert Report.encode(%{"k" => 1.5, 2 => :v}) == ~s({"2":"v","k":1.5})
   end
 end

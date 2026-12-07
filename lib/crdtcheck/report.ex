@@ -95,7 +95,12 @@ defmodule Crdtcheck.Report do
   defp do_encode(nil), do: "null"
   defp do_encode(true), do: "true"
   defp do_encode(false), do: "false"
-  defp do_encode(value) when is_atom(value), do: do_encode(inspect(value))
+
+  defp do_encode(value) when is_atom(value) do
+    name = Atom.to_string(value)
+    do_encode(if String.starts_with?(name, "Elixir."), do: inspect(value), else: name)
+  end
+
   defp do_encode(value) when is_integer(value), do: Integer.to_string(value)
   defp do_encode(value) when is_binary(value), do: inspect(value)
   defp do_encode(value) when is_float(value), do: inspect(value)

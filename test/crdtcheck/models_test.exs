@@ -45,4 +45,36 @@ defmodule Crdtcheck.ModelsTest do
     assert LWWRegister.read(LWWRegister.join(r1, r2, [])) == :v1
     assert LWWRegister.read(LWWRegister.join(r2, r3, [])) == :v2
   end
+
+  test "model auxiliary callbacks: compress, node_ids_in_use, read/2" do
+    gc = GCounter.increment(3, GCounter.new())
+    assert GCounter.read(GCounter.compress_dots(gc), :ignored) == 1
+    assert GCounter.node_ids_in_use(gc) == MapSet.new([3])
+    assert GCounter.read(GCounter.join(GCounter.new(), GCounter.new(), [])) == 0
+
+    pn =
+      PNCounter.new()
+      |> then(&PNCounter.increment(2, &1))
+      |> then(&PNCounter.decrement(2, &1))
+
+    pn_other = PNCounter.increment(2, PNCounter.new())
+    assert PNCounter.read(PNCounter.compress_dots(pn)) == 0
+    assert PNCounter.read(PNCounter.join(pn, pn_other, []), :ignored) == 0
+    assert PNCounter.node_ids_in_use(pn) == MapSet.new([2])
+
+    set = ORSet.add(:x, 4, ORSet.new())
+    assert ORSet.compress_dots(set) == set
+    assert ORSet.read(set, :x)
+    refute ORSet.read(set, :y)
+    assert ORSet.node_ids_in_use(set) == MapSet.new([4])
+
+    assert LWWRegister.read(LWWRegister.new()) == nil
+    assert LWWRegister.node_ids_in_use(LWWRegister.new()) == MapSet.new()
+    assert LWWRegister.read(LWWRegister.join(LWWRegister.new(), LWWRegister.new(), [])) == nil
+
+    reg = LWWRegister.write(:v, 1, 9, LWWRegister.new())
+    assert LWWRegister.compress_dots(reg) == reg
+    assert LWWRegister.read(reg, :ignored) == :v
+    assert LWWRegister.node_ids_in_use(reg) == MapSet.new([9])
+  end
 end

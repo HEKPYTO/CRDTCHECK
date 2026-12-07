@@ -2,7 +2,7 @@ defmodule Crdtcheck.InterfaceTest do
   use ExUnit.Case, async: true
 
   alias Crdtcheck.Interface
-  alias Crdtcheck.TestSupport.{AwlwwFixture, MissingStub}
+  alias Crdtcheck.TestSupport.{AwlwwFixture, MissingStub, SmokeEmptyJoin, SmokeLeftJoin}
 
   test "correct fixture passes validation" do
     assert Interface.validate(AwlwwFixture) == :ok
@@ -35,5 +35,20 @@ defmodule Crdtcheck.InterfaceTest do
     two = AwlwwFixture.add(:a, 2, 1, empty)
 
     assert Interface.smoke(AwlwwFixture, [empty, one, two]) == :ok
+  end
+
+  test "smoke reports non-idempotent join" do
+    assert Interface.smoke(SmokeEmptyJoin, [%{a: 1}]) == {:error, {:not_idempotent, 0}}
+  end
+
+  test "smoke reports non-commutative join" do
+    assert Interface.smoke(SmokeLeftJoin, [%{a: 1}, %{a: 2}]) == {:error, :not_commutative}
+  end
+
+  test "validate on an unloaded module lists every callback" do
+    assert {:error, %Interface.MissingCallbacks{missing: missing}} =
+             Interface.validate(Crdtcheck.NoSuchModuleXYZ)
+
+    assert missing == Interface.required()
   end
 end
