@@ -2,7 +2,7 @@ defmodule Crdtcheck.Target.Duck do
   @moduledoc """
   One-line `Crdtcheck.Target` adapter for a map-shaped duck CRDT.
 
-  The target module must export `new/0`, `add/3`, `remove/2`, `join/3`, and
+  The target module must export `new/0`, `add/4`, `remove/3`, `join/3`, and
   `read/1`. `compress_dots/1` is optional. The adapter uses the kit trace
   generator and the independent map oracle.
 

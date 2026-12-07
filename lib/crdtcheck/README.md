@@ -92,7 +92,7 @@ defmodule MyApp.CrdtcheckTarget do
 end
 ```
 
-The duck module must export `new/0`, `add/3`, `remove/2`, `join/3`, and
+The duck module must export `new/0`, `add/4`, `remove/3`, `join/3`, and
 `read/1`. `Crdtcheck.TargetRunner` runs the same partition and heal rounds over
 those callbacks and supports spec, convergence, heal-equivalence, and
 idempotence. `:no_resurrection` is target-specific and returns `:skip`.

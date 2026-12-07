@@ -106,7 +106,7 @@ defmodule MyApp.CrdtcheckTarget do
 end
 ```
 
-The module must export `new/0`, `add/3`, `remove/2`, `join/3`, and `read/1`.
+The module must export `new/0`, `add/4`, `remove/3`, `join/3`, and `read/1`.
 `compress_dots/1` is optional. The adapter uses the kit trace generator and the
 independent map oracle. Add the target module to `crdtcheck.exs` with
 `target: MyApp.CrdtcheckTarget` to run it in CI.
