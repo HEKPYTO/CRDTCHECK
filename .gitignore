@@ -22,3 +22,11 @@ erl_crash.dump
 # Ignore package tarball (built via "mix hex.build").
 crdtcheck-*.tar
 
+# Markdown: only README.md per directory and LICENSE are tracked.
+*.md
+**/*.md
+!README.md
+!**/README.md
+!LICENSE
+docs/
+

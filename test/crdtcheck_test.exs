@@ -1,8 +1,39 @@
 defmodule CrdtcheckTest do
-  use ExUnit.Case
-  doctest Crdtcheck
+  use ExUnit.Case, async: true
 
-  test "greets the world" do
-    assert Crdtcheck.hello() == :world
+  alias Crdtcheck.TestSupport.{AwlwwFixture, MutantJoin}
+
+  @full %{partition_groups: :full, heal_after_rounds: 0}
+
+  test "artifact encoding is byte-stable with sorted keys" do
+    assert Crdtcheck.encode_artifact(%{b: 1, a: [2, %{d: true, c: nil}]}) ==
+             ~s({"a":[2,{"c":null,"d":true}],"b":1})
+  end
+
+  test "same artifact encodes identically on recomputation" do
+    trace = %{replicas: [1], ops: [{:add, 1, :a, 1}, {:compress, 1}]}
+
+    first = Crdtcheck.artifact(AwlwwFixture, trace, @full)
+    second = Crdtcheck.artifact(AwlwwFixture, trace, @full)
+
+    assert Crdtcheck.encode_artifact(first) == Crdtcheck.encode_artifact(second)
+    assert first.oracle_diff == %{}
+  end
+
+  test "replay of a passing artifact returns ok reads" do
+    trace = %{replicas: [1, 2], ops: [{:add, 1, :a, 1}, {:add, 2, :b, 2}]}
+    artifact = Crdtcheck.artifact(AwlwwFixture, trace, @full)
+
+    assert {:ok, reads} = Crdtcheck.replay(artifact)
+    assert reads == %{1 => %{a: 1, b: 2}, 2 => %{a: 1, b: 2}}
+  end
+
+  test "replay of a mutant artifact reproduces the same oracle diff" do
+    trace = %{replicas: [1, 2], ops: [{:add, 1, :a, 1}]}
+    artifact = Crdtcheck.artifact(MutantJoin, trace, @full)
+
+    assert artifact.oracle_diff != %{}
+    assert {:error, diff} = Crdtcheck.replay(artifact)
+    assert diff == artifact.oracle_diff
   end
 end
