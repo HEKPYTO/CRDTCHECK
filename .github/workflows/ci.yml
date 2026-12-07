@@ -18,5 +18,7 @@ jobs:
           path: deps
           key: ${{ runner.os }}-mix-${{ hashFiles('mix.lock') }}
       - run: mix deps.get
+        env:
+          HEX_MIRROR: https://repo.hex.pm
       - run: mix format --check-formatted
       - run: mix test

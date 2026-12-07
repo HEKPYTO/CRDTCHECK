@@ -37,9 +37,7 @@ defmodule Crdtcheck.MixProject do
   defp deps do
     [
       {:stream_data, "~> 1.0", only: [:test, :dev]},
-      {:delta_crdt, path: "deps/delta_crdt", only: [:test]},
-      {:telemetry, path: "deps/telemetry", only: [:test], override: true},
-      {:merkle_map, path: "deps/merkle_map", only: [:test], override: true}
+      {:delta_crdt, "~> 0.6.5", only: [:test]}
     ]
   end
 end

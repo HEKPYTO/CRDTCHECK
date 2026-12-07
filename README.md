@@ -5,11 +5,13 @@ networks (reorder, duplicate, drop, partition) and checks CRDTs against an
 independent spec oracle: convergence plus expected-state equality, with
 shrinking replayable counterexamples.
 
-**Status:** Phase 4. Duck-interface validator, trace/schedule generators
-(including compress-aware traces), pure rounds harness, independent spec
-oracle, normative properties, reference models, and the ExUnit layer below.
-Results are evidence within the stated seeds and budgets, never proof that
-a CRDT is correct.
+**Status:** Phases 1–4 complete and measured (see below); not yet published.
+Duck-interface validator, trace/schedule generators (including
+compress-aware traces), pure rounds harness, independent spec oracle,
+normative properties, reference models, flagship validation against the
+real `DeltaCrdt.AWLWWMap`, and the ExUnit layer below. Results are
+evidence within the stated seeds and budgets, never proof that a CRDT is
+correct.
 
 ## Quick start
 

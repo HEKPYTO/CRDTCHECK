@@ -48,6 +48,22 @@ defmodule Crdtcheck.FlagshipTest do
              )
   end
 
+  test "convergence, heal, idempotence, and no-resurrection hold on real AWLWWMap hand traces" do
+    trace = %{replicas: [1, 2], ops: [{:add, 1, :a, 1}, {:add, 2, :b, 2}]}
+    partitioned = %{partition_groups: [[1], [2]], heal_after_rounds: 1}
+    removed = %{replicas: [1, 2], ops: [{:add, 1, :a, 1}, {:remove, 1, :a}]}
+
+    assert {:ok, _} = Properties.run_property(DeltaCrdt.AWLWWMap, :convergence, trace, @full)
+
+    assert {:ok, _} =
+             Properties.run_property(DeltaCrdt.AWLWWMap, :heal_equivalence, trace, partitioned)
+
+    assert {:ok, _} = Properties.run_property(DeltaCrdt.AWLWWMap, :idempotence, trace, @full)
+
+    assert {:ok, %{resurrected_in: []}} =
+             Properties.run_property(DeltaCrdt.AWLWWMap, :no_resurrection, removed, @full)
+  end
+
   test "spec property agrees with real AWLWWMap at fixed seed B" do
     assert {:ok, %{property: :spec, seed: {10, 20, 30}}} =
              Properties.check_all(DeltaCrdt.AWLWWMap, :spec,
