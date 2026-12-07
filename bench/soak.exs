@@ -16,6 +16,10 @@ replicas_count = opts[:replicas] || 3
 seconds = opts[:seconds] || 10
 
 :rand.seed(:exsss, {1, 2, 3})
+started_at = DateTime.utc_now() |> DateTime.to_iso8601()
+{uname, _status} = System.cmd("uname", ["-srm"])
+{commit, _status} = System.cmd("git", ["rev-parse", "HEAD"], stderr_to_stdout: true)
+command = "MIX_ENV=test mix run bench/soak.exs " <> Enum.join(System.argv(), " ")
 replicas = Enum.to_list(1..replicas_count)
 keys = [:a, :b, :c, :d, :e]
 
@@ -55,7 +59,16 @@ report = %{
   ops: applied,
   duration_ms: div(time_us, 1_000),
   ops_per_second: applied * 1_000_000 / max(time_us, 1),
-  memory_delta_bytes: memory_after - memory_before
+  memory_delta_bytes: memory_after - memory_before,
+  seed: {1, 2, 3},
+  command: command,
+  started_at: started_at,
+  commit: String.trim(commit),
+  host: %{
+    system: String.trim(uname),
+    elixir: System.version(),
+    otp: System.otp_release()
+  }
 }
 
 IO.puts(Crdtcheck.Report.encode(report))

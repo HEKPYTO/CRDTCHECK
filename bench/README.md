@@ -12,7 +12,9 @@ MIX_ENV=test mix run bench/soak.exs --target DeltaCrdt.AWLWWMap --ops 1000 --rep
 
 `--mode live` runs the same scale trace through `Crdtcheck.Live` GenServer
 replicas. `scale.exs` emits one JSON record with duration, throughput, memory
-delta, and reads. `soak.exs` repeats a fixed trace until the duration elapses.
+delta, and reads. `soak.exs` repeats a fixed trace until the duration elapses
+and records the seed, exact command, commit, start time, and host OS, kernel,
+architecture, Elixir, and OTP versions. Hostnames are deliberately omitted.
 
 Results depend on hardware and VM settings. Record the host and the exact
 command with any published number.
