@@ -23,24 +23,37 @@ defmodule Crdtcheck.Live do
     pids = start_replicas(module, trace.replicas)
 
     try do
-      Enum.each(trace.ops, fn op -> apply_op(pids, op) end)
-      pids = partitioned_rounds(module, pids, schedule)
-      Enum.each(1..2, fn _ -> sync_group(module, pids, trace.replicas) end)
-
-      reads = Map.new(pids, fn {id, pid} -> {id, GenServer.call(pid, :read)} end)
-      oracle_reads = Oracle.run(trace, schedule)
-      oracle_diff = Properties.oracle_diff(reads, oracle_reads)
-
-      info = %{
-        reads: reads,
-        oracle_reads: oracle_reads,
-        oracle_diff: oracle_diff
-      }
-
-      if oracle_diff == %{}, do: {:ok, info}, else: {:error, info}
+      run_pids(module, trace, schedule, pids)
     after
       stop_replicas(pids)
     end
+  end
+
+  @doc false
+  def run_pids(module, trace, schedule, pids, faults \\ %{}, restart_fun \\ nil) do
+    faults = faults || %{}
+    Enum.each(trace.ops, fn op -> apply_op(pids, op) end)
+    pids = partitioned_rounds(module, pids, schedule)
+    sync_faults = Map.get(faults, :sync, %{})
+    restart = Map.get(faults, :restart)
+
+    pids =
+      Enum.reduce(1..2, pids, fn round, current ->
+        sync_group(module, current, trace.replicas, Map.get(sync_faults, round, %{}))
+        restart_replicas(current, restart, round, restart_fun)
+      end)
+
+    reads = Map.new(pids, fn {id, pid} -> {id, GenServer.call(pid, :read)} end)
+    oracle_reads = Oracle.run(trace, schedule)
+    oracle_diff = Properties.oracle_diff(reads, oracle_reads)
+
+    info = %{
+      reads: reads,
+      oracle_reads: oracle_reads,
+      oracle_diff: oracle_diff
+    }
+
+    if oracle_diff == %{}, do: {:ok, info}, else: {:error, info}
   end
 
   defp start_replicas(module, replicas) do
@@ -83,7 +96,7 @@ defmodule Crdtcheck.Live do
     end)
   end
 
-  defp sync_group(module, pids, group) do
+  defp sync_group(module, pids, group, faults \\ %{}) do
     snapshots =
       group
       |> Enum.map(fn replica_id ->
@@ -97,11 +110,41 @@ defmodule Crdtcheck.Live do
       |> Enum.uniq()
 
     snapshot_list = Enum.map(group, &snapshots[&1])
+    snapshot_list = if faults[:reorder], do: Enum.reverse(snapshot_list), else: snapshot_list
+    drop = Map.get(faults, :drop, [])
+    duplicate = Map.get(faults, :duplicate, [])
 
     Enum.each(group, fn replica_id ->
-      :ok = GenServer.call(fetch_pid!(pids, replica_id), {:join, snapshot_list, keys})
+      unless replica_id in drop do
+        join = fn ->
+          :ok = GenServer.call(fetch_pid!(pids, replica_id), {:join, snapshot_list, keys})
+        end
+
+        join.()
+        if replica_id in duplicate, do: join.()
+      end
     end)
   end
+
+  defp restart_replicas(pids, %{round: round, replicas: replicas}, round, fun)
+       when is_function(fun) do
+    Enum.reduce(replicas, pids, fn replica_id, current ->
+      old = fetch_pid!(current, replica_id)
+
+      try do
+        if Process.alive?(old), do: GenServer.stop(old, :normal, 5_000)
+      catch
+        _kind, _reason -> :ok
+      end
+
+      case fun.(replica_id) do
+        {:ok, pid} -> Map.put(current, replica_id, pid)
+        other -> raise "failed to restart replica #{inspect(replica_id)}: #{inspect(other)}"
+      end
+    end)
+  end
+
+  defp restart_replicas(pids, _fault, _round, _fun), do: pids
 
   defp fetch_pid!(pids, replica_id) do
     case Map.fetch(pids, replica_id) do

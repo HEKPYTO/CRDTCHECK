@@ -74,10 +74,11 @@ is packaged in `lib/` and runs in CI with `MIX_ENV=test`.
 ## Live mode
 
 `Crdtcheck.Live` starts one GenServer per replica and applies operations,
-partition rounds, and two heal rounds through synchronous calls. The pure
-harness remains the default and the source of replayable artifacts. Live mode
-is currently single-VM process isolation; it does not start distributed nodes
-or open sockets.
+partition rounds, and two heal rounds through synchronous calls.
+`Crdtcheck.Live.Distributed` starts one peer node per replica and supports
+fixed drop, duplicate, reorder, and restart faults in the heal rounds. The pure
+harness remains the default and the source of replayable artifacts. Peers use
+Erlang distribution on localhost and are stopped after the run.
 
 ## Determinism
 

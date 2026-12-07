@@ -9,6 +9,11 @@ defmodule Crdtcheck.Live.Replica do
   use GenServer
 
   @doc false
+  def start({module, replica_id}) do
+    GenServer.start(__MODULE__, {module, replica_id})
+  end
+
+  @doc false
   def start_link({module, replica_id}) do
     GenServer.start_link(__MODULE__, {module, replica_id})
   end

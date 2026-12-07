@@ -6,7 +6,7 @@ ExUnit suite for CRDTCHECK.
 
 - `test/crdtcheck_test.exs`: public entry point, artifact encoding, replay,
   and ExUnit sugar.
-- `test/crdtcheck/`: seam tests, CI and live-mode tests, and integration
+- `test/crdtcheck/`: seam tests, CI, live, distributed, and integration
   tests.
 - `test/support/`: fixtures and mutants used only by tests.
 

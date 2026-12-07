@@ -15,6 +15,7 @@ Shipped CRDTCHECK code. Everything here is included in the Hex package.
 | `Crdtcheck.Report` | Deterministic artifacts, JSON encoding, and replay. |
 | `Crdtcheck.CI` | Headless target runner with JSON and JUnit output. |
 | `Crdtcheck.Live` | Opt-in GenServer replica cluster using the same rounds protocol. |
+| `Crdtcheck.Live.Distributed` | Peer-node cluster with drop, duplicate, reorder, and restart faults. |
 | `Mix.Tasks.Crdtcheck` | `mix crdtcheck` CI entry point. |
 | `Crdtcheck.Models.*` | Reference fixtures, not production CRDTs. |
 

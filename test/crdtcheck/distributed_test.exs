@@ -1,0 +1,37 @@
+defmodule Crdtcheck.DistributedTest do
+  use ExUnit.Case, async: false
+
+  alias Crdtcheck.Live.Distributed
+
+  @trace %{
+    replicas: [1, 2],
+    ops: [
+      {:add, 1, :a, 1},
+      {:add, 2, :b, 2},
+      {:remove, 1, :a},
+      {:add, 1, :a, 3}
+    ]
+  }
+
+  @partitioned %{partition_groups: [[1], [2]], heal_after_rounds: 1}
+
+  @tag :distributed
+  test "distributed peer replicas agree with the independent oracle" do
+    assert {:ok, info} = Distributed.run(DeltaCrdt.AWLWWMap, @trace, @partitioned)
+    assert info.oracle_diff == %{}
+  end
+
+  @tag :distributed
+  test "distributed peers survive drop, duplicate, reorder, and restart faults" do
+    trace = %{replicas: [1, 2], ops: [{:add, 1, :a, 1}, {:add, 2, :b, 2}]}
+    full = %{partition_groups: :full, heal_after_rounds: 0}
+
+    faults = %{
+      sync: %{1 => %{drop: [1], duplicate: [2], reorder: true}},
+      restart: %{round: 1, replicas: [1]}
+    }
+
+    assert {:ok, info} = Distributed.run(DeltaCrdt.AWLWWMap, trace, full, faults)
+    assert info.oracle_diff == %{}
+  end
+end

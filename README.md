@@ -7,11 +7,11 @@
 
 **Production status:** not industrial-grade yet. The current evidence is
 budgeted testing on one real target, `DeltaCrdt.AWLWWMap`, plus reference
-fixtures. There is no distributed live-cluster mode, no external adoption
-record, and no industrial load or duration certification. Do not use this as a
-CRDT certification or heavy-load guarantee. The industrial hardening track is
-in progress: local live-process mode, a CI gate, scale and soak scripts, and
-multi-target work.
+fixtures. A distributed peer mode exists, but randomized fault generation,
+multi-hour soak evidence, a second real target, external adoption, and an
+independent security review are still open. Do not use this as a CRDT
+certification or heavy-load guarantee. The industrial hardening track is in
+progress.
 
 CRDTCHECK is a Hex test library for Elixir CRDTs. It generates seeded
 multi-replica operation traces, applies partition and heal schedules, runs a
@@ -27,7 +27,9 @@ within the stated seeds and budgets, never a proof that a CRDT is correct.
 - Pure harness with no processes, timers, distribution, sleeps, or wall-clock
   assertions.
 - Opt-in live-process mode with one GenServer per replica and the same
-  synchronous rounds protocol. No distributed nodes yet.
+  synchronous rounds protocol.
+- Distributed peer mode with one peer node per replica and fixed drop,
+  duplicate, reorder, and restart fault schedules in the heal rounds.
 - Rounds-protocol sync: repeated current-full-state exchange, matching Merkle
   anti-entropy. One-shot historical payload delivery is not used.
 - Independent abstract id-set oracle for add-wins and observed-remove map
@@ -104,8 +106,8 @@ The ExUnit suite uses fixed seeds and recorded budgets.
 
 - Manual 100-run spec checks on the real library pass at seeds `{1, 2, 3}`
   and `{10, 20, 30}` with compress disabled.
-- `mix test`: 86 tests.
-- `mix test --cover`: 94.70 percent total; test support excluded.
+- `mix test`: 88 tests.
+- `mix test --cover`: 94.51 percent total; test support excluded.
 - `MIX_ENV=test mix crdtcheck`: pass on the pinned real target.
 - The real library integration is pinned to `delta_crdt` 0.6.5.
 - Results are evidence within the recorded seeds and budgets, never proof.
