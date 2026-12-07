@@ -19,6 +19,9 @@ architecture, Elixir, and OTP versions. Hostnames are deliberately omitted.
 Results depend on hardware and VM settings. Record the host and the exact
 command with any published number.
 
+Compile first, then use `mix run --no-compile` when capturing JSON. The soak
+script silences logger warnings so stdout is one JSON record.
+
 ## Recorded sample
 
 2026-12-07, darwin arm64, Elixir 1.20.5, OTP 29, `DeltaCrdt.AWLWWMap`,

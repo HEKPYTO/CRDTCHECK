@@ -1,4 +1,5 @@
 Mix.Task.run("app.start")
+Logger.configure(level: :error)
 
 {opts, rest, invalid} =
   OptionParser.parse(System.argv(),
@@ -19,7 +20,7 @@ seconds = opts[:seconds] || 10
 started_at = DateTime.utc_now() |> DateTime.to_iso8601()
 {uname, _status} = System.cmd("uname", ["-srm"])
 {commit, _status} = System.cmd("git", ["rev-parse", "HEAD"], stderr_to_stdout: true)
-command = "MIX_ENV=test mix run bench/soak.exs " <> Enum.join(System.argv(), " ")
+command = "MIX_ENV=test mix run --no-compile bench/soak.exs " <> Enum.join(System.argv(), " ")
 replicas = Enum.to_list(1..replicas_count)
 keys = [:a, :b, :c, :d, :e]
 

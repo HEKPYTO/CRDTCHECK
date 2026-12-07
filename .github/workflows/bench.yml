@@ -33,14 +33,15 @@ jobs:
       - run: mix deps.get --check-locked
         env:
           HEX_MIRROR: https://repo.hex.pm
+      - run: MIX_ENV=test mix compile
       - name: Scale
         env:
           OPS: ${{ inputs.ops }}
-        run: MIX_ENV=test mix run bench/scale.exs --target DeltaCrdt.AWLWWMap --ops "$OPS" --replicas 3 --mode pure > bench-scale.json
+        run: MIX_ENV=test mix run --no-compile bench/scale.exs --target DeltaCrdt.AWLWWMap --ops "$OPS" --replicas 3 --mode pure > bench-scale.json
       - name: Soak
         env:
           SOAK_SECONDS: ${{ inputs.seconds }}
-        run: MIX_ENV=test mix run bench/soak.exs --target DeltaCrdt.AWLWWMap --ops 1000 --replicas 3 --seconds "$SOAK_SECONDS" > bench-soak.json
+        run: MIX_ENV=test mix run --no-compile bench/soak.exs --target DeltaCrdt.AWLWWMap --ops 1000 --replicas 3 --seconds "$SOAK_SECONDS" > bench-soak.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: bench-results
