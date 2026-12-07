@@ -38,7 +38,8 @@ M4 (join drops intersection), and M5 (compress keeps min) are each killed
 within 24 successful runs; the unmutated fixture and the real
 `DeltaCrdt.AWLWWMap` (delta_crdt 0.6.5) survive 50-run budgets at the same
 seeds. The normative-8 mutant suite is killed 8/8 on its recorded traces.
-Shipped `lib/` coverage is 92–100% per module (test-support excluded).
+Shipped top-level `lib/` modules are 92–100% covered (nested exception
+module 67%; test-support excluded).
 Known upstream limit: delta_crdt 0.6.5 `compress_dots/1` raises on an
 already-compressed state, so flagship random traces exclude compress ops
 (compress-aware random coverage runs against the kit fixture).
