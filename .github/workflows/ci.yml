@@ -27,6 +27,8 @@ jobs:
           HEX_MIRROR: https://repo.hex.pm
       - run: mix format --check-formatted
       - run: MIX_ENV=test mix compile --warnings-as-errors
+      - name: Start EPMD
+        run: epmd -daemon
       - run: mix test
       - run: mix test --cover
       - run: mix hex.audit
