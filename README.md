@@ -10,7 +10,7 @@ budgeted testing on two real targets: maintained `DeltaCrdt.AWLWWMap` and a
 legacy `riak_dt` ORSet, plus reference fixtures. The maintained target and the
 legacy target both run through `Crdtcheck.Target` in the CI gate. A distributed
 peer mode exists with seeded randomized drop, duplicate, reorder, and restart
-fault schedules. Multi-hour soak evidence, a second distinct maintained
+fault schedules. A two-hour soak is recorded. A second distinct maintained
 target, formal external security review, and external adoption are still open.
 A read-only independent security review
 found no remaining direct-entry bypass. Do not use this as a CRDT certification or
@@ -134,8 +134,8 @@ The ExUnit suite uses fixed seeds and recorded budgets.
 
 - Manual 100-run spec checks on the real library pass at seeds `{1, 2, 3}`
   and `{10, 20, 30}` with compress disabled.
-- `mix test`: 100 tests.
-- `mix test --cover`: 90.70 percent total; test support excluded.
+- `mix test`: 116 tests.
+- `mix test --cover`: 96.10 percent total; test support excluded.
 - `MIX_ENV=test mix crdtcheck`: pass on three CI paths: legacy module,
   maintained `DeltaCrdt` target, and legacy `riak_dt` target.
 - The real library integrations use `delta_crdt` 0.6.5 and a test-only
@@ -153,10 +153,11 @@ replicas, `DeltaCrdt.AWLWWMap`:
 | 100,000 pure ops | 29,321 ms, 3,410 ops/s, +9.6 MB |
 | 10,000 live-process ops | 378 ms, 26,392 ops/s, +10.2 MB |
 | 10 s soak, 1,000-op trace | 1,208,000 ops, 120,741 ops/s, +0.4 MB |
+| 2 h soak, 1,000-op trace | 1,407,770,000 ops, 195,524 ops/s, +0.3 MB |
 
 These numbers are a local probe, not an industrial certification. The 100k
-pure case exposes full-state join cost; optimization and multi-node runs are
-open Phase 6 gates.
+pure case exposes full-state join cost. Randomized distributed fault coverage
+is recorded separately from the soak.
 
 ## Development
 

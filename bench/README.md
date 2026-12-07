@@ -32,6 +32,7 @@ three replicas:
 | scale pure | `--ops 100000 --mode pure` | 29,321 ms, 3,410 ops/s, +9.6 MB |
 | scale live | `--ops 10000 --mode live` | 378 ms, 26,392 ops/s, +10.2 MB |
 | soak | `--ops 1000 --seconds 10` | 1,208,000 ops, 120,741 ops/s, +0.4 MB |
+| soak 2 h | `--ops 1000 --seconds 7200` | 1,407,770,000 ops, 195,524 ops/s, +0.3 MB |
 
 The 100k pure case exposes full-state join cost. This is not an industrial
-certification and does not cover distributed nodes or multi-hour soaks.
+certification and does not cover distributed nodes.
