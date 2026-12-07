@@ -1,0 +1,40 @@
+name: Bench
+
+on:
+  workflow_dispatch:
+    inputs:
+      ops:
+        description: Scale operations
+        required: false
+        default: "50000"
+      seconds:
+        description: Soak duration
+        required: false
+        default: "10"
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "28"
+          elixir-version: "1.20"
+      - uses: actions/cache@v5
+        with:
+          path: deps
+          key: ${{ runner.os }}-mix-${{ hashFiles('mix.lock') }}
+      - run: mix deps.get
+        env:
+          HEX_MIRROR: https://repo.hex.pm
+      - name: Scale
+        run: MIX_ENV=test mix run bench/scale.exs --target DeltaCrdt.AWLWWMap --ops "${{ inputs.ops }}" --replicas 3 --mode pure > bench-scale.json
+      - name: Soak
+        run: MIX_ENV=test mix run bench/soak.exs --target DeltaCrdt.AWLWWMap --ops 1000 --replicas 3 --seconds "${{ inputs.seconds }}" > bench-soak.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-results
+          path: |
+            bench-scale.json
+            bench-soak.json

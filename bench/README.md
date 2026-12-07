@@ -1,0 +1,32 @@
+# bench
+
+Deterministic scale and duration probes. These are measurements, not
+certification and not part of the test suite.
+
+`DeltaCrdt.AWLWWMap` is a test-only dependency, so run in the test env:
+
+```sh
+MIX_ENV=test mix run bench/scale.exs --target DeltaCrdt.AWLWWMap --ops 50000 --replicas 3 --mode pure
+MIX_ENV=test mix run bench/soak.exs --target DeltaCrdt.AWLWWMap --ops 1000 --replicas 3 --seconds 10
+```
+
+`--mode live` runs the same scale trace through `Crdtcheck.Live` GenServer
+replicas. `scale.exs` emits one JSON record with duration, throughput, memory
+delta, and reads. `soak.exs` repeats a fixed trace until the duration elapses.
+
+Results depend on hardware and VM settings. Record the host and the exact
+command with any published number.
+
+## Recorded sample
+
+2026-12-07, darwin arm64, Elixir 1.20.5, OTP 29, `DeltaCrdt.AWLWWMap`,
+three replicas:
+
+| Probe | Command | Result |
+|---|---|---|
+| scale pure | `--ops 100000 --mode pure` | 29,321 ms, 3,410 ops/s, +9.6 MB |
+| scale live | `--ops 10000 --mode live` | 378 ms, 26,392 ops/s, +10.2 MB |
+| soak | `--ops 1000 --seconds 10` | 1,208,000 ops, 120,741 ops/s, +0.4 MB |
+
+The 100k pure case exposes full-state join cost. This is not an industrial
+certification and does not cover distributed nodes or multi-hour soaks.

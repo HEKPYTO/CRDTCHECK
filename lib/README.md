@@ -13,6 +13,9 @@ Shipped CRDTCHECK code. Everything here is included in the Hex package.
 | `Crdtcheck.Oracle` | Independent abstract id-set spec oracle. |
 | `Crdtcheck.Properties` | Normative property checks and seeded `check_all/3`. |
 | `Crdtcheck.Report` | Deterministic artifacts, JSON encoding, and replay. |
+| `Crdtcheck.CI` | Headless target runner with JSON and JUnit output. |
+| `Crdtcheck.Live` | Opt-in GenServer replica cluster using the same rounds protocol. |
+| `Mix.Tasks.Crdtcheck` | `mix crdtcheck` CI entry point. |
 | `Crdtcheck.Models.*` | Reference fixtures, not production CRDTs. |
 
 See [`crdtcheck/README.md`](crdtcheck/README.md) for the core seam contracts
@@ -26,9 +29,12 @@ A duck-interface module provides `new/0`, `add/4`, `remove/3`,
 `apply(module, fun, [key | rest] ++ [node_id, state])` and merged with
 `join(state, delta, [key])`.
 
-The harness is pure. Sync uses repeated current-full-state exchange rounds.
-It never distributes messages, starts processes, sleeps, or reads the wall
-clock. The oracle is independent code and never calls the module under test.
+The default harness is pure. Sync uses repeated current-full-state exchange
+rounds. It never distributes messages, starts processes, sleeps, or reads the
+wall clock. `Crdtcheck.Live` is opt-in and starts one local GenServer per
+replica with the same synchronous protocol; it does not start distributed
+nodes yet. The oracle is independent code and never calls the module under
+test.
 
 ## Checks
 

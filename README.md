@@ -3,7 +3,15 @@
 [![Elixir](https://img.shields.io/badge/elixir-1.20-purple.svg)](https://elixir-lang.org)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-**Status:** release candidate, version 0.1.0, not published to Hex.
+**Status:** narrow v0.1.0 release candidate, not published to Hex.
+
+**Production status:** not industrial-grade yet. The current evidence is
+budgeted testing on one real target, `DeltaCrdt.AWLWWMap`, plus reference
+fixtures. There is no distributed live-cluster mode, no external adoption
+record, and no industrial load or duration certification. Do not use this as a
+CRDT certification or heavy-load guarantee. The industrial hardening track is
+in progress: local live-process mode, a CI gate, scale and soak scripts, and
+multi-target work.
 
 CRDTCHECK is a Hex test library for Elixir CRDTs. It generates seeded
 multi-replica operation traces, applies partition and heal schedules, runs a
@@ -18,6 +26,8 @@ within the stated seeds and budgets, never a proof that a CRDT is correct.
 - StreamData trace and schedule generators, including compress-aware traces.
 - Pure harness with no processes, timers, distribution, sleeps, or wall-clock
   assertions.
+- Opt-in live-process mode with one GenServer per replica and the same
+  synchronous rounds protocol. No distributed nodes yet.
 - Rounds-protocol sync: repeated current-full-state exchange, matching Merkle
   anti-entropy. One-shot historical payload delivery is not used.
 - Independent abstract id-set oracle for add-wins and observed-remove map
@@ -26,6 +36,9 @@ within the stated seeds and budgets, never a proof that a CRDT is correct.
   no-resurrection.
 - Deterministic artifacts with sorted keys, JSON encoding, shrinking, and
   replay from the artifact alone.
+- Headless CI gate: `mix crdtcheck` runs configured targets, writes JSON or
+  JUnit, and fails the build on a property failure.
+- Scale and duration scripts for throughput, memory, and soak probes.
 - Reference fixtures for GCounter, PNCounter, ORSet, and LWWRegister, plus
   eight normative mutant classes and the M1, M2, M4, and M5 spike classes.
 
@@ -91,11 +104,26 @@ The ExUnit suite uses fixed seeds and recorded budgets.
 
 - Manual 100-run spec checks on the real library pass at seeds `{1, 2, 3}`
   and `{10, 20, 30}` with compress disabled.
-- `mix test`: 70 tests.
-- Shipped `lib/` coverage: 92-100 percent (the nested exception module is 67
-  percent; test support is excluded).
+- `mix test`: 86 tests.
+- `mix test --cover`: 94.70 percent total; test support excluded.
+- `MIX_ENV=test mix crdtcheck`: pass on the pinned real target.
 - The real library integration is pinned to `delta_crdt` 0.6.5.
 - Results are evidence within the recorded seeds and budgets, never proof.
+
+## Scale evidence
+
+Local sample, 2026-12-07, darwin arm64, Elixir 1.20.5, OTP 29, three
+replicas, `DeltaCrdt.AWLWWMap`:
+
+| Probe | Result |
+|---|---|
+| 100,000 pure ops | 29,321 ms, 3,410 ops/s, +9.6 MB |
+| 10,000 live-process ops | 378 ms, 26,392 ops/s, +10.2 MB |
+| 10 s soak, 1,000-op trace | 1,208,000 ops, 120,741 ops/s, +0.4 MB |
+
+These numbers are a local probe, not an industrial certification. The 100k
+pure case exposes full-state join cost; optimization and multi-node runs are
+open Phase 6 gates.
 
 ## Development
 
@@ -105,30 +133,37 @@ mix format --check-formatted
 MIX_ENV=test mix compile --warnings-as-errors
 mix test
 mix test --cover
+MIX_ENV=test mix crdtcheck --config crdtcheck.exs --format junit --output crdtcheck-junit.xml
+MIX_ENV=test mix run bench/scale.exs --target DeltaCrdt.AWLWWMap --ops 50000 --replicas 3
+MIX_ENV=test mix run bench/soak.exs --target DeltaCrdt.AWLWWMap --ops 1000 --seconds 10
 mix hex.build
 mix docs
 ```
 
-The harness and kit runs are pure and seeded. The real-library fixture runs
+The pure harness and kit runs are seeded. The real-library fixture runs
 sequentially because `AWLWWMap.add` timestamps come from the runtime clock.
-The tests use no sleeps, processes, timers, distribution, or wall-clock
-assertions.
+The pure mode uses no sleeps, processes, timers, distribution, or wall-clock
+assertions. The live mode starts local GenServer replicas only; it does not
+start distributed nodes or open sockets.
 
 ## Security
 
-The harness is test code. It opens no sockets, starts no worker processes, and
-stores no secrets. The package declares StreamData as a dependency with
-`runtime: false`; `delta_crdt` stays test-only. Report vulnerabilities through
-GitHub security advisories on the repository. Dependabot keeps dependencies
-current. The release checklist runs `mix hex.audit` after Hex authentication.
+The pure harness is test code. It opens no sockets, starts no worker processes,
+and stores no secrets. The opt-in live mode starts local GenServer replicas and
+does not open sockets or distributed nodes. The package declares StreamData as
+a dependency with `runtime: false`; `delta_crdt` stays test-only. Report
+vulnerabilities through GitHub security advisories on the repository.
+Dependabot keeps dependencies current. The release checklist runs
+`mix hex.audit` after Hex authentication.
 
 ## Maintenance
 
-CI runs formatting, compile warnings as errors, tests, coverage, package
-build, and the markdown policy on every push and pull request. Dependabot
-checks Mix dependencies weekly and GitHub Actions monthly. Release notes are
-prepared locally for each tag. The release checklist runs `mix hex.audit`
-after Hex authentication. No tests run in pre-commit.
+CI runs formatting, compile warnings as errors, tests, coverage, the
+`mix crdtcheck` gate, package build, docs, and the markdown policy on every
+push and pull request. Dependabot checks Mix dependencies weekly and GitHub
+Actions monthly. Release notes are prepared locally for each tag. The release
+checklist runs `mix hex.audit` after Hex authentication. No tests run in
+pre-commit.
 
 ## Support
 
@@ -143,6 +178,7 @@ initial public line.
 - [`test/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/test/README.md): test layout and commands.
 - [`test/crdtcheck/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/test/crdtcheck/README.md): test file index.
 - [`test/support/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/test/support/README.md): fixtures and mutants.
+- [`bench/README.md`](https://github.com/HEKPYTO/CRDTCHECK/blob/main/bench/README.md): scale and duration probes.
 - HexDocs: generated from these modules and README files and published with
   the Hex package.
 

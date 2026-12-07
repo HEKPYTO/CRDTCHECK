@@ -24,6 +24,13 @@ jobs:
       - run: MIX_ENV=test mix compile --warnings-as-errors
       - run: mix test
       - run: mix test --cover
+      - run: MIX_ENV=test mix crdtcheck --config crdtcheck.exs --format junit --output crdtcheck-junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crdtcheck-junit
+          path: crdtcheck-junit.xml
+          if-no-files-found: ignore
       - run: mix hex.build
       - run: mix docs
       - name: Reject non-README markdown

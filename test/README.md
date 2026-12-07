@@ -6,7 +6,8 @@ ExUnit suite for CRDTCHECK.
 
 - `test/crdtcheck_test.exs`: public entry point, artifact encoding, replay,
   and ExUnit sugar.
-- `test/crdtcheck/`: seam tests and integration tests.
+- `test/crdtcheck/`: seam tests, CI and live-mode tests, and integration
+  tests.
 - `test/support/`: fixtures and mutants used only by tests.
 
 See [`crdtcheck/README.md`](crdtcheck/README.md) for the test file index and
@@ -17,6 +18,7 @@ See [`crdtcheck/README.md`](crdtcheck/README.md) for the test file index and
 ```sh
 mix test
 mix test --cover
+MIX_ENV=test mix crdtcheck --config crdtcheck.exs --format junit
 mix format --check-formatted
 MIX_ENV=test mix compile --warnings-as-errors
 ```
@@ -29,5 +31,6 @@ modules are excluded from the coverage threshold.
 ## Gates
 
 Pre-commit runs formatting and compile-warning checks. CI runs formatting,
-compilation with warnings as errors, the test suite, coverage, the markdown
-policy check, and `mix hex.build`. No tests run in pre-commit.
+compilation with warnings as errors, the test suite, coverage, `mix crdtcheck`,
+the markdown policy check, docs, and `mix hex.build`. No tests run in
+pre-commit.

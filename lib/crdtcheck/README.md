@@ -64,8 +64,24 @@ property result.
 produces valid JSON with sorted keys. `replay/1` recomputes an artifact from
 its module, trace, schedule, property, and seed alone.
 
+## CI gate
+
+`Crdtcheck.CI` runs a target list with explicit seeds, returns a report map,
+and writes JSON or JUnit. `mix crdtcheck` evaluates `crdtcheck.exs`, writes
+the report before failing, and exits nonzero on any target failure. The gate
+is packaged in `lib/` and runs in CI with `MIX_ENV=test`.
+
+## Live mode
+
+`Crdtcheck.Live` starts one GenServer per replica and applies operations,
+partition rounds, and two heal rounds through synchronous calls. The pure
+harness remains the default and the source of replayable artifacts. Live mode
+is currently single-VM process isolation; it does not start distributed nodes
+or open sockets.
+
 ## Determinism
 
 - Explicit three-integer `:initial_seed` for every kit-internal run.
-- No sleeps, processes, distribution, or wall-clock values.
+- No sleeps, distribution, or wall-clock values in the pure mode.
+- Live mode uses synchronous process calls and no sleeps.
 - Failure artifacts replay from the artifact alone.
